@@ -108,3 +108,6 @@ body{overflow:auto}
 
 .target-control{margin-top:12px}
 .target-hint{font-size:11px;color:var(--muted);margin:5px 0 0}
+/* Let the document scroll naturally through the graph, editor, and walkthrough. */
+html,body{height:auto;min-height:100%}
+body{overflow:visible}

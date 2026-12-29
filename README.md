@@ -93,3 +93,9 @@ Do not commit the local environment file. The browser sends source and optional 
 - `npm run test:java` compiles and runs all eight examples locally using the Java source-file launcher (Java 11 or newer).
 - With the dev server running, copy `tests/browser-lab.html` to `dist/lab-test.html` and open `/lab-test.html` for browser interaction checks. These checks stub the execution response.
 - To verify a real JDoodle run, configure the environment variables and select **Run Code** in the lesson. Compiler messages are displayed in the same console as program output.
+
+### Algorithm visualization
+
+The Time Complexity Lab includes a separate, step-by-step visualization below the Java console. The pattern selector also selects the visualization. Use **Play**, **Pause**, **Step**, **Reset**, and **Speed** to explore operations. **Visual size** and **Generate New Data** control the walkthrough dataset within limits suited to each algorithm. Fibonacci uses the visual size as its argument and has no array to regenerate.
+
+The walkthrough uses its own deterministic sample data. Search targets start from the lab’s Search target field. The Visual target field can be changed independently for the walkthrough. Its counters describe visual operations and remain independent of Java execution metrics. Run `npm test` for the operation-stream tests and `npm run test:java` for the Java examples.

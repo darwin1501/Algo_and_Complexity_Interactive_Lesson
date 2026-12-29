@@ -74,6 +74,7 @@ footer p{margin:3px 0 0;color:var(--muted);font-size:12px}
 @media(max-width:430px){.controls{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.panel{padding:15px}}
 </style>
 <link rel="stylesheet" href="time-complexity-lab.css">
+<link rel="stylesheet" href="time-complexity-visualization.css">
 </head>
 <body>
 <main class="app">
@@ -142,8 +143,36 @@ footer p{margin:3px 0 0;color:var(--muted);font-size:12px}
    <p class="editor-note">Execution metrics come from JDoodle and depend on the runtime environment.</p>
   </section>
  </div>
+ <section class="panel visualizer" id="visualizer" aria-labelledby="visualTitle">
+  <div class="visual-header"><div><div class="section-label">INTERACTIVE WALKTHROUGH</div><h2 id="visualTitle">Algorithm Visualization</h2></div><span id="visualStatus" class="status-pill" role="status">Ready</span></div>
+  <div class="visual-grid">
+   <div class="visual-stage">
+    <div id="visualCaption" class="visual-caption">Array elements</div>
+    <div id="visualCells" class="visual-cells" aria-label="Algorithm data"></div>
+    <div id="visualExtra" class="visual-extra" hidden></div>
+    <div class="visual-legend"><span><i class="legend-default"></i>Default</span><span><i class="legend-active"></i>Active</span><span><i class="legend-compare"></i>Compare</span><span><i class="legend-swap"></i>Move</span><span><i class="legend-done"></i>Found / sorted</span><span><i class="legend-out"></i>Eliminated</span></div>
+   </div>
+   <aside class="visual-info">
+    <div class="section-label">SELECTED ALGORITHM</div><h3 id="visualAlgorithm"></h3><p id="visualDescription"></p>
+    <div class="visual-metrics"><div><small>Step</small><b id="visualStep">0</b></div><div><small>Comparisons</small><b id="visualComparisons">0</b></div><div><small>Swaps</small><b id="visualSwaps">—</b></div><div><small>Elements processed</small><b id="visualProcessed">0</b></div></div>
+    <p id="visualRange"></p><div class="section-label">CURRENT OPERATION</div><p id="visualOperation" aria-live="polite"></p>
+   </aside>
+  </div>
+  <div class="visual-controls">
+   <div class="visual-buttons"><button id="visualPlay" type="button">Play</button><button id="visualPause" type="button">Pause</button><button id="visualNext" type="button">Step</button><button id="visualReset" type="button">Reset</button></div>
+   <label>Speed <input id="visualSpeed" type="range" min="100" max="1500" step="100" value="600" aria-label="Milliseconds per step"><span id="visualSpeedLabel">600 ms</span></label>
+   <label>Visual size <input id="visualSize" type="number" min="1" max="16" value="8"></label>
+   <label id="visualTargetControl" hidden>Visual target <input id="visualTarget" type="number" min="-2147483648" max="2147483647" step="1" value="7" required></label>
+   <label id="visualIndexControl" hidden>Array index <input id="visualIndex" type="number" min="0" value="7"></label>
+   <button id="visualGenerate" type="button">Generate New Data</button>
+  </div>
+  <p class="visual-note" id="visualComplexity"></p>
+  <p class="visual-note">This walkthrough counts visual operations. Its sample data and size are independent of the Java program and graph input. Java execution time is reported separately in the console.</p>
+ </section>
 </main>
 <script defer src="time-complexity-examples.js"></script>
 <script defer src="time-complexity-lab.js"></script>
+<script defer src="time-complexity-visual-steps.js"></script>
+<script defer src="time-complexity-visualization.js"></script>
 </body>
 </html>

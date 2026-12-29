@@ -104,7 +104,7 @@ public class Main {
     max:10000, initial:10, model:n=>n*Math.log2(n),
     explanation:'Merge sort divides the array into halves and merges the sorted halves. Each level processes n elements across about log n levels.',
     structure:'The two recursive calls split the input. The merge loops copy elements back in sorted order at each level.',
-    focus:['mergeSort(values, left, mid)', 'mergeSort(values, mid + 1, right)', 'while (i <= mid', 'while (j <= right)', 'while (i <= mid)'],
+    focus:['mergeSort(values, temp, left, mid)', 'mergeSort(values, temp, mid + 1, right)', 'while (i <= mid', 'while (j <= right)', 'while (i <= mid)'],
     source:`import java.util.Arrays;
 
 public class Main {
@@ -141,6 +141,42 @@ public class Main {
         mergeSort(values, new int[n], 0, n - 1);
         // Show the sorted values, up to the first 20.
         System.out.println("After sorting: " + Arrays.toString(
+            Arrays.copyOf(values, Math.min(n, 20))));
+        if (n > 20) System.out.println("Showing the first 20 values.");
+    }
+}`
+  },
+  {
+    key:'bubble', label:'O(n²)', name:'Bubble sort', algorithm:'Bubble sort',
+    max:1000, initial:10, model:n=>n*(n-1)/2,
+    explanation:'Bubble sort repeatedly compares adjacent values and swaps them when they are out of order. Each pass places the largest remaining value at the end.',
+    structure:'The outer loop shortens the unsorted range. The inner loop compares neighboring elements, giving n(n − 1)/2 comparisons.',
+    focus:['for (int end = values.length - 1;', 'for (int i = 0; i < end;', 'if (values[i] > values[i + 1])'],
+    source:`import java.util.Arrays;
+
+public class Main {
+    static void bubbleSort(int[] values) {
+        for (int end = values.length - 1; end > 0; end--) {
+            for (int i = 0; i < end; i++) {
+                // Swap neighbors that are in the wrong order.
+                if (values[i] > values[i + 1]) {
+                    int temp = values[i];
+                    values[i] = values[i + 1];
+                    values[i + 1] = temp;
+                }
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        int n = 10;
+        int[] values = new int[n];
+        // Prepare a descending array.
+        for (int i = 0; i < n; i++) values[i] = n - i;
+        System.out.println("Before: " + Arrays.toString(
+            Arrays.copyOf(values, Math.min(n, 20))));
+        bubbleSort(values);
+        System.out.println("Sorted: " + Arrays.toString(
             Arrays.copyOf(values, Math.min(n, 20))));
         if (n > 20) System.out.println("Showing the first 20 values.");
     }

@@ -11,6 +11,7 @@ vm.runInNewContext(await readFile('Midterm/time-complexity-examples.js', 'utf8')
 const expected = {
   constant:'Value: 42', log:'Index: 7', linear:'Index: 7',
   linearithmic:'After sorting: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]', square:'Pairs: 25',
+  bubble:'Sorted: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]',
   cubic:'Triples: 125', exponential:'Fibonacci: 55', factorial:'Total permutations: 24'
 };
 const run = promisify(execFile);

@@ -5,8 +5,10 @@
     if (value >= 1e9) return value.toExponential(2).replace('e+', 'e');
     return Number(value).toLocaleString('en-US', {maximumFractionDigits:2});
   };
-  const colors = ['#f4bb65','#a89bff','#36d6ba','#81b8ff','#ff8585','#f18bd4','#e1a76f','#8cdb98'];
-  examples.forEach((example, i) => { example.color = colors[i]; });
+  const colors = ['#f4bb65','#a89bff','#36d6ba','#81b8ff','#ff8585','#f18bd4','#e1a76f','#8cdb98','#81b8ff'];
+  const colorByKey = {constant:colors[0], log:colors[1], linear:colors[2], linearithmic:colors[3],
+    square:colors[4], cubic:colors[5], exponential:colors[6], factorial:colors[7], bubble:colors[8]};
+  examples.forEach(example => { example.color = colorByKey[example.key]; });
   let selected = examples.find(e => e.key === 'linear');
   let original = '', running = false, selectionVersion = 0, searchTarget = 7;
   const isSearch = () => selected.key === 'log' || selected.key === 'linear';
@@ -71,6 +73,7 @@
       log:'Doubling n adds one comparison to this model.',
       linear:'Doubling n doubles the worst-case checks.',
       linearithmic:'Doubling n adds a merge level and roughly doubles the work.',
+      bubble:'Doubling n gives approximately four times as many adjacent comparisons.',
       square:'Doubling n multiplies the pair count by four.',
       cubic:'Doubling n multiplies the triple count by eight.',
       exponential:'Doubling n squares the 2ⁿ upper-bound model.',
@@ -145,6 +148,7 @@
     if (isSearch()) original = original.replace(targetDeclaration, (_, a, _value, end) => a + searchTarget + end);
     $('code').value = original; $('code').scrollTop = 0; $('code').scrollLeft = 0;
     paint(); buildChart(); updateGraph(); clearConsole();
+    document.dispatchEvent(new CustomEvent('lab:patternchange', {detail:{key:selected.key}}));
   }
   for (const example of examples) {
     const option = document.createElement('option');

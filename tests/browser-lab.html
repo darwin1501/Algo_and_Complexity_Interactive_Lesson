@@ -9,13 +9,14 @@ frame.addEventListener('load', async () => {
   const settle = () => new Promise(r => setTimeout(r, 0));
   try {
     const select = $('pattern');
-    check(select.tagName === 'SELECT' && select.options.length === 8, 'Native selector with eight patterns');
+    check(select.tagName === 'SELECT' && select.options.length === 9, 'Native selector with nine patterns');
     let lastCode = '';
     for (const option of select.options) {
       select.value = option.value;
       select.dispatchEvent(new w.Event('change', {bubbles:true}));
       check($('code').value.includes('public class Main') && $('code').value !== lastCode, option.value + ' Java loaded');
       check($('chart').querySelector('.curve.selected') && $('algorithmName').textContent && $('complexity').textContent === option.textContent.split(' · ')[0], option.value + ' graph and explanation');
+      check($('visualStep').textContent === '0' && $('visualAlgorithm').textContent.includes($('algorithmName').textContent), option.value + ' visualization reset');
       lastCode = $('code').value;
     }
     select.value = 'linear';
@@ -32,6 +33,30 @@ frame.addEventListener('load', async () => {
     $('code').dispatchEvent(new w.Event('input'));
     check(target.value === '8', 'Java target updates the input');
     $('resetCode').click();
+    const visualTarget = $('visualTarget');
+    visualTarget.value = '6'; visualTarget.dispatchEvent(new w.Event('change'));
+    check($('visualRange').textContent.includes('Target: 6'), 'Visual target updates independently');
+    const visualGraph = $('chart').innerHTML;
+    $('visualNext').click();
+    check($('visualStep').textContent === '1' && $('visualComparisons').textContent === '1', 'Step advances one search comparison');
+    $('visualSpeed').value = '100'; $('visualSpeed').dispatchEvent(new w.Event('input'));
+    check($('visualSpeedLabel').textContent === '100 ms', 'Speed control updates');
+    $('visualPlay').click(); await new Promise(r => setTimeout(r, 130));
+    $('visualPause').click();
+    const paused = $('visualStep').textContent;
+    await new Promise(r => setTimeout(r, 130));
+    check($('visualStep').textContent === paused, 'Pause preserves state');
+    $('visualPlay').click(); $('visualReset').click();
+    await new Promise(r => setTimeout(r, 130));
+    check($('visualStep').textContent === '0', 'Reset cancels playback');
+    const oldData = $('visualCells').textContent;
+    $('visualGenerate').click();
+    check($('visualCells').textContent !== oldData && $('visualStep').textContent === '0', 'New data resets state');
+    check($('chart').innerHTML === visualGraph, 'Visualization leaves graph unchanged');
+    select.value = 'bubble'; select.dispatchEvent(new w.Event('change'));
+    for (let i=0; i<500 && !$('visualNext').disabled; i++) $('visualNext').click();
+    check($('visualStatus').textContent === 'Complete' && Number($('visualSwaps').textContent) > 0, 'Bubble sort completes');
+    select.value = 'linear'; select.dispatchEvent(new w.Event('change'));
     const original = $('code').value, graph = $('chart').innerHTML;
     $('code').value += '\n// edited';
     $('code').dispatchEvent(new w.Event('input'));
