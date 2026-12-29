@@ -1,3 +1,1 @@
 # Algo_and_Complexity_Interactive_Lesson
-# Algo_and_Complexity_Interactive_Lesson
-# Algo_and_Complexity_Interactive_Lesson
