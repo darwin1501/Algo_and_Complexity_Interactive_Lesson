@@ -1,16 +1,29 @@
-/* Keep the original classroom palette and sidebar, with a scrollable work area. */
-.app{grid-template-columns:minmax(270px,27vw) minmax(0,1fr)}
-.workspace{min-width:0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:12px 14px 18px 0}
-.chart-panel{height:auto;min-height:330px;flex:0 0 auto;border-radius:18px;overflow:visible;padding:clamp(14px,1.4vw,22px)}
-.chart-wrap{height:clamp(190px,34vh,440px);flex:none;margin-top:5px;min-height:0}
-.chart-head h2{margin-bottom:2px}
-.pattern-picker{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
-.pattern-picker button{width:auto;margin:0;padding:6px 10px;font-size:12px;border-radius:8px;background:var(--panel2);font-weight:650}
-.pattern-picker button[aria-pressed=true]{color:#09232b;background:var(--teal);border-color:var(--teal)}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-button:disabled{opacity:.55;cursor:default;transform:none}
-.input-hint,#algorithmExplanation{font-size:13px;color:var(--muted);margin:0}
-.workbench{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(210px,.8fr);gap:12px;align-items:stretch}
+/* Layout for the classroom view. */
+body{overflow:auto}
+.app{height:100vh;height:100svh;display:flex;flex-direction:column;gap:12px;padding:clamp(12px,1.5vw,24px);overflow:auto}
+.lab-header{flex:none}
+.lab-header h1{font-size:clamp(24px,2.4vw,38px);line-height:1.1}
+.lab-header .eyebrow{margin-bottom:3px}
+.lab-header .subtitle{margin-top:3px;font-size:13px}
+.explorer{display:grid;grid-template-columns:clamp(240px,24vw,360px) minmax(0,1fr);gap:12px;flex:1 0 260px;min-height:0}
+.sidebar{display:flex;flex-direction:column;gap:10px;padding:0;overflow:auto;min-height:0;min-width:0}
+.sidebar .panel{padding:clamp(12px,1.2vw,18px)}
+.selector-panel select{margin:5px 0 12px;cursor:pointer}
+.selected-info{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.selected-notation{color:var(--teal);font-size:clamp(24px,2.3vw,36px);font-weight:800;line-height:1.1}
+.selected-name{color:var(--muted);font-size:12px;margin-top:3px}
+.info-block{margin-top:12px}
+.info-block h2{margin:0 0 3px;font-size:16px}
+.info-block p,.sidebar-note{font-size:13px;color:var(--muted);margin:0}
+.input-panel input[type=number]{margin-bottom:5px}
+.sidebar-note{padding:0 4px}
+.chart-panel{height:auto;width:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;border-radius:18px;padding:clamp(14px,1.4vw,22px);margin:0}
+.chart-head{flex:none}
+.chart-head h2{margin:0}
+.chart-wrap{flex:1;min-height:110px;height:auto;margin-top:5px}
+.axis{fill:none}
+.legend,.chart-foot{flex:none}
+.workbench{display:flex;flex-direction:column;gap:10px;flex:none;min-width:0}
 .editor-panel,.console-panel{padding:clamp(14px,1.4vw,22px)}
 .editor-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .editor-head h2,.console-panel h2{margin:0}
@@ -35,43 +48,60 @@ button:disabled{opacity:.55;cursor:default;transform:none}
 .console-output{flex:1;min-height:110px;max-height:clamp(190px,29vh,370px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#091a27;border:1px solid var(--line);border-radius:10px;padding:12px;margin:0;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;color:#d8f1e9}
 .metrics{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px}
 .metrics span{display:flex;flex-direction:column}.metrics b{color:var(--text);font-size:13px}
-@media(max-width:1100px){.workbench{grid-template-columns:minmax(0,1fr)}.console-output{max-height:190px}.workspace{padding-right:10px}}
-@media(max-width:850px){.app{display:flex;flex-direction:column;height:auto;overflow:visible}.workspace{overflow:visible;padding:0 20px 20px}.chart-panel{margin:0;width:100%;height:auto;min-height:0}.sidebar{padding-bottom:12px}.chart-wrap{height:clamp(220px,42vh,400px)}.workbench{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:430px){.workspace{padding:0 10px 12px}.pattern-picker button{padding:6px 8px}.editor-actions .run-button{margin-left:0}.code-frame textarea,.code-paint{font-size:12px}}
-@media(forced-colors:active){.code-frame textarea{color:CanvasText;-webkit-text-fill-color:CanvasText;background:Canvas}.code-paint{visibility:hidden}}
 .stdin-box{font-size:12px;color:var(--muted)}
 .stdin-box summary{cursor:pointer}
 .stdin-box textarea{width:100%;margin-top:6px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,monospace}
-.axis{fill:none}
-.header-note{display:none}
-h1{font-size:clamp(24px,2.15vw,38px)}
-.controls{grid-template-columns:1fr}
-@media(min-width:851px){
- .chart-wrap{height:clamp(175px,28vh,360px)}
- .sidebar{gap:12px}
- .sidebar .panel{padding:clamp(14px,1.3vw,21px)}
-}
+
+.editor-panel,.console-panel{padding:clamp(10px,1.1vw,17px)}
+.code-frame{height:clamp(110px,19vh,260px)}
+.editor-actions{margin-top:7px}
+.editor-panel .editor-note{margin-top:5px}
+.console-panel{display:grid;grid-template-columns:minmax(130px,.65fr) minmax(0,2fr) minmax(85px,.45fr);column-gap:12px;row-gap:3px;align-items:start}
+.console-panel>.section-label,.console-panel>h2,.console-panel>.status-pill,.console-panel>.stdin-box{grid-column:1}
+.console-panel>.console-output{grid-column:2;grid-row:1 / 5;min-height:66px;max-height:130px;align-self:stretch}
+.console-panel>.metrics{grid-column:3;grid-row:1 / 5}
+.console-panel>.editor-note{grid-column:1 / -1;margin:0}
+.console-panel>.section-label{margin:0}
 @media(max-width:850px){
- .app{display:flex;gap:12px;padding:0 0 18px}
- .sidebar,.left{display:contents}
- .sidebar>header{order:0;margin:18px 16px 0}
- .left>section:first-child{order:1;margin:0 16px}
- .workspace{order:2;padding:0 16px;overflow:visible}
- .left>section:nth-child(2){order:3;margin:0 16px}
- .sidebar>section{order:4;margin:0 16px}
- .sidebar>footer{order:5;margin:0 16px}
- .chart-wrap{height:clamp(200px,38vh,340px)}
+ .app{height:auto;min-height:100svh;overflow:visible;padding:12px;gap:10px}
+ .explorer{display:flex;flex-direction:column;flex:none;gap:10px}
+ .sidebar{display:contents}
+ .selector-panel{order:0}
+ .chart-panel{order:1;height:clamp(260px,52vh,480px);min-height:0;width:100%;margin:0}
+ .input-panel{order:2}
+ .data-panel{order:3}
+ .sidebar-note{order:4}
+ .chart-wrap{min-height:110px;height:auto}
+ .console-panel{display:flex;flex-direction:column;gap:6px}
+ .console-panel>.console-output{width:100%;min-height:80px;max-height:190px}
+ .code-frame{height:clamp(180px,32vh,340px)}
 }
 @media(max-width:430px){
- .workspace{padding:0 10px}
- .sidebar>header,.left>section:first-child,.left>section:nth-child(2),.sidebar>section,.sidebar>footer{margin-left:10px;margin-right:10px}
+ .app{padding:10px}
+ .panel{border-radius:13px}
+ .editor-actions .run-button{margin-left:0}
+ .code-frame textarea,.code-paint{font-size:12px}
+ .actions{grid-template-columns:1fr 1fr}
 }
+@media(forced-colors:active){
+ .code-frame textarea{color:CanvasText;-webkit-text-fill-color:CanvasText;background:Canvas}
+ .code-paint{visibility:hidden}
+}
+/* The graph and its controls fill one viewport. The editor follows below. */
+.app{height:auto;min-height:100svh;overflow:visible}
+.lab-header h1{margin:0;font-size:clamp(22px,2vw,32px)}
+.explorer{flex:none;height:100vh;height:100svh;min-height:360px}
+.chart-panel{height:100%}
+.chart-head h2{margin:0}
+.chart-wrap{flex:1;min-height:0;height:auto}
 @media(min-width:851px){
- .pattern-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
- .chart-wrap{height:clamp(160px,24vh,320px)}
- .code-frame{height:clamp(165px,25vh,340px)}
+ .selector-panel .selected-info{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:0 10px;padding:8px 10px}
+ .selected-info>.section-label{grid-column:1 / -1;margin-bottom:3px}
+ .selected-notation{font-size:28px}
+ .selected-name{margin:0}
 }
-@media(max-width:520px){
- .pattern-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
- .pattern-picker button{font-size:11px}
+@media(max-width:850px){
+ .explorer{height:auto;min-height:0}
+ .chart-panel{height:100vh;height:100svh;min-height:360px}
+ .chart-wrap{min-height:0}
 }

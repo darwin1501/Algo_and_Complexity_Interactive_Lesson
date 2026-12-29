@@ -76,58 +76,60 @@ footer p{margin:3px 0 0;color:var(--muted);font-size:12px}
 <link rel="stylesheet" href="time-complexity-lab.css">
 </head>
 <body>
-<div class="app">
-<aside class="sidebar">
-<header>
- <div><div class="eyebrow">ALGORITHMS &amp; COMPLEXITY · INTERACTIVE LAB</div><h1>Time complexity counts<br>how the work grows.</h1><p class="subtitle">As the input gets bigger, how does the number of operations grow?</p></div>
- <div class="header-note">16:9 CLASSROOM VIEW<br>INTERACTIVE CONCEPT EXPLORER</div>
-</header>
- <div class="left">
-  <section class="panel">
-   <div class="section-label">01 · CONFIGURE THE INPUT</div><h2>Change the input size</h2>
-   <div class="controls">
-    <label>Input size (n)<input id="n" type="number" min="1" max="10000" value="10"></label>
-    <p class="input-hint">Select a growth pattern above the graph.</p>
-   </div>
-   <input id="range" type="range" min="1" max="10000" value="10" aria-label="Input size slider">
-   <div class="actions"><button id="double">Double input (×2)</button><button id="reset">Reset example</button></div>
-  </section>
-  <section class="panel data-panel">
-   <div><div class="section-label">02 · OBSERVE THE WORK</div><h2>What happens when n doubles?</h2>
+<main class="app">
+ <header class="lab-header">
+  <h1>Time Complexity Lab</h1>
+ </header>
+ <div class="explorer">
+  <aside class="sidebar" aria-label="Algorithm controls and information">
+   <section class="panel selector-panel">
+    <div class="section-label">ALGORITHM GROWTH PATTERN</div>
+    <label for="pattern">Select an algorithm</label>
+    <select id="pattern"></select>
+    <div class="selected-info">
+     <div class="section-label">SELECTED PATTERN</div>
+     <div class="selected-notation" id="complexity">O(n)</div>
+     <div class="selected-name" id="patternName">Linear growth</div>
+    </div>
+    <div class="info-block"><div class="section-label">DESCRIPTION</div><p id="algorithmExplanation"></p></div>
+    <div class="info-block"><div class="section-label">ALGORITHM INFO</div><h2 id="algorithmName">Linear search</h2><p id="codeExplanation"></p></div>
+   </section>
+   <section class="panel input-panel">
+    <div class="section-label">INPUT SIZE</div>
+    <label for="n">Input size (n)</label>
+    <input id="n" type="number" min="1" max="10000" value="10">
+    <input id="range" type="range" min="1" max="10000" value="10" aria-label="Input size slider">
+    <div class="actions"><button id="double" type="button">Double input (×2)</button><button id="reset" type="button">Reset example</button></div>
+   </section>
+   <section class="panel data-panel">
+    <div class="section-label">OBSERVE THE WORK</div>
+    <h2>What happens when n doubles?</h2>
     <div class="stats">
      <div class="stat"><small>Current input</small><div class="value" id="current">10</div><small id="work">10 operations</small></div>
      <div class="stat"><small>Doubled input</small><div class="value" id="next">20</div><small id="work2">20 operations</small></div>
      <div class="stat emphasis"><small>Work multiplier</small><div class="value" id="factor">2×</div><small>new work ÷ original work</small></div>
-     <div class="stat"><small>Selected pattern</small><div class="value" id="complexity">O(n)</div><small id="patternName">Linear growth</small></div>
     </div>
-   </div>
-   <div class="explain" id="explain">Twice the input means twice the operations.</div>
+    <div class="explain" id="explain"></div>
+   </section>
+   <p class="sidebar-note">The graph models theoretical work. Actual execution time depends on the runtime and input.</p>
+  </aside>
+  <section class="panel chart-panel">
+   <div class="chart-head"><h2>Time complexity graph</h2></div>
+   <div class="chart-wrap"><svg id="chart" viewBox="0 0 1080 510" role="img" aria-label="Theoretical algorithm growth graph"></svg></div>
+   <div class="legend" id="legend"></div>
+   <div class="chart-foot"><span class="readout" id="graphReadout"></span></div>
   </section>
  </div>
-<section class="panel"><div class="section-label">03 · UNDERSTAND THE CODE</div><h2 id="algorithmName">Linear search</h2><p id="algorithmExplanation"></p><div class="explain" id="codeExplanation"></div></section>
-<footer>
- <div><div class="footer-title">Same input, different growth.</div><p>n is the input size — for an array, the number of elements. Time complexity describes how operation counts grow, not elapsed seconds.</p></div>
- <div class="why"><div class="footer-title">Why not seconds?</div><p>Seconds vary with the computer, memory, language and runtime. Counting operations helps describe the algorithm itself.</p></div>
-</footer>
-</aside>
- <main class="workspace">
- <section class="panel chart-panel">
-  <div class="chart-head"><div><div class="section-label">ALGORITHM GROWTH PATTERN</div><h2 id="chartAlgorithm">Linear search · O(n)</h2><p id="chartExplanation">Compare theoretical operation models on a logarithmic y-axis.</p></div></div>
-  <div id="pattern" class="pattern-picker" role="group" aria-label="Algorithm growth pattern"></div>
-  <div class="chart-wrap"><svg id="chart" viewBox="0 0 1080 510" role="img" aria-label="Theoretical algorithm growth graph"></svg></div>
-  <div class="legend" id="legend"></div>
-  <div class="chart-foot"><span class="readout" id="graphReadout"></span></div>
- </section>
  <div class="workbench">
   <section class="panel editor-panel">
-   <div class="section-label">04 · JAVA CODE EDITOR</div>
+   <div class="section-label">JAVA CODE EDITOR</div>
    <div class="editor-head"><h2 id="editorTitle">Main.java</h2><span id="editStatus" class="status-pill">Example</span></div>
    <div class="code-frame"><div id="codePaint" class="code-paint" aria-hidden="true"></div><textarea id="code" aria-label="Editable Java source code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
    <div class="editor-actions"><button id="resetCode" type="button">Reset Code</button><button id="useN" type="button">Use graph n</button><button id="runCode" class="run-button" type="button">Run Code</button></div>
    <p class="editor-note">Highlighted lines show the example’s growth structure. Editing code leaves the theoretical graph unchanged.</p>
   </section>
   <section class="panel console-panel" aria-labelledby="consoleTitle">
-   <div class="section-label">05 · EXECUTION CONSOLE</div><h2 id="consoleTitle">Program output</h2>
+   <div class="section-label">EXECUTION CONSOLE</div><h2 id="consoleTitle">Program output</h2>
    <div id="runStatus" class="status-pill" role="status" aria-live="polite">Ready</div>
    <details class="stdin-box"><summary>Standard input (optional)</summary><textarea id="stdin" aria-label="Program standard input" rows="2" placeholder="Input for your Java program"></textarea></details>
    <pre id="output" class="console-output" aria-live="polite">Run the Java example to see its output here.</pre>
@@ -135,8 +137,7 @@ footer p{margin:3px 0 0;color:var(--muted);font-size:12px}
    <p class="editor-note">Execution metrics come from JDoodle and depend on the runtime environment.</p>
   </section>
  </div>
- </main>
-</div>
+</main>
 <script defer src="time-complexity-examples.js"></script>
 <script defer src="time-complexity-lab.js"></script>
 </body>

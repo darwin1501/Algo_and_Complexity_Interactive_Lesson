@@ -124,21 +124,23 @@
     $('n').max = selected.max; $('range').max = selected.max;
     $('n').value = Math.min(selected.max, n);
     $('algorithmName').textContent = selected.algorithm;
-    $('chartAlgorithm').textContent = selected.algorithm + ' · ' + selected.label;
-    $('chartExplanation').textContent = selected.explanation;
+    $('pattern').value = selected.key;
     $('algorithmExplanation').textContent = selected.explanation;
     $('codeExplanation').textContent = selected.structure;
-    for (const button of $('pattern').children) button.setAttribute('aria-pressed', String(button.dataset.key === selected.key));
     original = sourceWithN(selected.source, inputN());
     $('code').value = original; $('code').scrollTop = 0; $('code').scrollLeft = 0;
     paint(); buildChart(); updateGraph(); clearConsole();
   }
-  for (const e of examples) {
-    const button = document.createElement('button');
-    button.type = 'button'; button.dataset.key = e.key; button.textContent = e.label + ' · ' + e.name;
-    button.addEventListener('click', () => { if (e !== selected) loadPattern(e, inputN()); });
-    $('pattern').appendChild(button);
+  for (const example of examples) {
+    const option = document.createElement('option');
+    option.value = example.key;
+    option.textContent = example.label + ' · ' + example.name;
+    $('pattern').appendChild(option);
   }
+  $('pattern').addEventListener('change', () => {
+    const example = examples.find(e => e.key === $('pattern').value);
+    if (example && example !== selected) loadPattern(example, inputN());
+  });
   $('n').addEventListener('input', updateGraph);
   $('range').addEventListener('input', () => { $('n').value = $('range').value; updateGraph(); });
   $('double').addEventListener('click', () => { $('n').value = Math.min(selected.max, inputN()*2); updateGraph(); });

@@ -8,15 +8,22 @@ frame.addEventListener('load', async () => {
   const check = (ok, label) => { if (!ok) throw Error(label); results.push('PASS ' + label); };
   const settle = () => new Promise(r => setTimeout(r, 0));
   try {
-    const buttons = [...$('pattern').children];
-    check(buttons.length === 8, 'Eight patterns');
-    for (const b of buttons) {
-      b.click();
-      check(b.getAttribute('aria-pressed') === 'true', b.dataset.key + ' selected');
-      check($('code').value.includes('public class Main'), b.dataset.key + ' Java loaded');
-      check($('chart').querySelector('.curve.selected') && $('algorithmName').textContent, b.dataset.key + ' graph and explanation');
+    const select = $('pattern');
+    check(select.tagName === 'SELECT' && select.options.length === 8, 'Native selector with eight patterns');
+    let lastCode = '';
+    for (const option of select.options) {
+      select.value = option.value;
+      select.dispatchEvent(new w.Event('change', {bubbles:true}));
+      check($('code').value.includes('public class Main') && $('code').value !== lastCode, option.value + ' Java loaded');
+      check($('chart').querySelector('.curve.selected') && $('algorithmName').textContent && $('complexity').textContent === option.textContent.split(' · ')[0], option.value + ' graph and explanation');
+      lastCode = $('code').value;
     }
-    buttons.find(b => b.dataset.key === 'linear').click();
+    select.value = 'linear';
+    select.dispatchEvent(new w.Event('change', {bubbles:true}));
+    const selectorBox = select.getBoundingClientRect(), graphBox = d.querySelector('.chart-panel').getBoundingClientRect();
+    check(selectorBox.right <= graphBox.left && graphBox.width > selectorBox.width, 'Selector left of larger graph');
+    check(d.querySelector('.editor-panel').getBoundingClientRect().top >= graphBox.bottom, 'Editor below graph');
+    check(d.querySelector('.console-panel').getBoundingClientRect().top >= d.querySelector('.editor-panel').getBoundingClientRect().bottom, 'Console below editor');
     const original = $('code').value, graph = $('chart').innerHTML;
     $('code').value += '\n// edited';
     $('code').dispatchEvent(new w.Event('input'));
