@@ -1,10 +1,10 @@
 # Interactive Learning Hub
 
-A static lesson library for standalone HTML projects. The build discovers lessons and produces a browsable site in `dist/`. No database, accounts, or runtime server are required.
+A static lesson library for standalone HTML projects. The build discovers lessons and produces a browsable site in `dist/`. The library is static. The Java execution feature uses a serverless function and a JDoodle account.
 
 ## Run locally
 
-Install Node.js 20 or newer, then run
+Install Node.js 22, then run
 
 ```sh
 npm run dev
@@ -70,3 +70,26 @@ To publish a lesson, place the HTML and its assets in the appropriate folder, co
 ## How it works
 
 `scripts/discover.mjs` discovers subjects, terms, and HTML files. `scripts/build.mjs` copies lesson trees unchanged, generates the browser manifest, and writes static index pages for browsing. The hub UI lives in `hub/`. Generated files live in `dist/` and are excluded from Git.
+
+## Time Complexity Lab and Java execution
+
+The Time Complexity Lab includes eight Java examples, a theoretical SVG growth graph, an editable highlighted source view, and a JDoodle output console. Selecting a pattern loads its example. **Use graph n** updates the first integer `int n = ...;` declaration in the editor. Editing the source does not change the graph. Switching patterns replaces the editor contents, and **Reset Code** restores the selected example.
+
+The graph shows theoretical models. For search it shows worst-case checks, for merge sort it uses n log₂ n, and for recursive Fibonacci it shows the 2ⁿ upper bound. Array preparation is excluded from the search and access models. The execution console shows the actual JDoodle output and, when available, CPU time and memory. These measurements depend on the runtime and do not determine the graph.
+
+### Configure JDoodle
+
+The editor uses the JDoodle REST execution API through `/api/execute`. The server selects Java 17 (version index 4). See the [JDoodle REST documentation](https://www.jdoodle.com/docs/api/rest) and [language versions](https://www.jdoodle.com/docs/api/languages).
+
+1. In the Vercel project settings, add `JDOODLE_CLIENT_ID` and `JDOODLE_CLIENT_SECRET` as environment variables for the desired deployment environments.
+2. Redeploy after setting the variables.
+3. For local development, copy `.env.example` to `.env.local` and fill in the values locally. Run `npm run dev` with Node.js 22. The local server loads that file when present.
+
+Do not commit the local environment file. The browser sends source and optional standard input to the hub endpoint. The server sends the credentials to JDoodle. Each run uses JDoodle credits. The endpoint limits source and input sizes, limits concurrent requests per server instance, and times out requests after 22 seconds. JDoodle controls the Java runtime's execution limits. Instance limits do not provide a deployment-wide quota.
+
+### Verify
+
+- `npm test` runs discovery, build and execution-adapter tests. The adapter tests use a stubbed JDoodle response.
+- `npm run test:java` compiles and runs all eight examples locally using the Java source-file launcher (Java 11 or newer).
+- With the dev server running, copy `tests/browser-lab.html` to `dist/lab-test.html` and open `/lab-test.html` for browser interaction checks. These checks stub the execution response.
+- To verify a real JDoodle run, configure the environment variables and select **Run Code** in the lesson. Compiler messages are displayed in the same console as program output.

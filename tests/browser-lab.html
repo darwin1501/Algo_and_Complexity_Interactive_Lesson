@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Lab browser checks</title>
+<body><pre id="report">Running…</pre><iframe title="Lesson under test" src="/Midterm/time-complexity-lab.html" width="1100" height="750"></iframe>
+<script>
+const frame = document.querySelector('iframe');
+frame.addEventListener('load', async () => {
+  const w = frame.contentWindow, d = w.document, $ = id => d.getElementById(id);
+  const results = [];
+  const check = (ok, label) => { if (!ok) throw Error(label); results.push('PASS ' + label); };
+  const settle = () => new Promise(r => setTimeout(r, 0));
+  try {
+    const buttons = [...$('pattern').children];
+    check(buttons.length === 8, 'Eight patterns');
+    for (const b of buttons) {
+      b.click();
+      check(b.getAttribute('aria-pressed') === 'true', b.dataset.key + ' selected');
+      check($('code').value.includes('public class Main'), b.dataset.key + ' Java loaded');
+      check($('chart').querySelector('.curve.selected') && $('algorithmName').textContent, b.dataset.key + ' graph and explanation');
+    }
+    buttons.find(b => b.dataset.key === 'linear').click();
+    const original = $('code').value, graph = $('chart').innerHTML;
+    $('code').value += '\n// edited';
+    $('code').dispatchEvent(new w.Event('input'));
+    check($('chart').innerHTML === graph, 'Editing leaves graph unchanged');
+    $('resetCode').click();
+    check($('code').value === original, 'Reset restores code');
+    $('n').value = 42; $('n').dispatchEvent(new w.Event('input')); $('useN').click();
+    check($('code').value.includes('int n = 42;'), 'Graph input copied into code');
+    w.fetch = async () => ({ok:true, json:async () => ({output:'Hello', programStatus:'output', cpuTime:'0.02', memory:'123'})});
+    $('runCode').click(); await settle();
+    check($('output').textContent === 'Hello' && $('cpuTime').textContent === '0.02 s', 'Execution result and metrics shown');
+    w.fetch = async () => ({ok:true, json:async () => ({output:'Main.java:1: error: bad code', programStatus:'compile-error'})});
+    $('runCode').click(); await settle();
+    check($('runStatus').textContent === 'Compilation error' && $('output').textContent.includes('error:'), 'Compiler error shown');
+    w.fetch = async () => ({ok:false, json:async () => ({error:'Unavailable'})});
+    $('runCode').click(); await settle();
+    check($('runStatus').textContent === 'Execution unavailable', 'Service failure shown');
+    document.getElementById('report').textContent = results.join('\n') + '\nALL PASSED';
+  } catch (e) {
+    document.getElementById('report').textContent = results.join('\n') + '\nFAIL ' + e.message;
+  }
+});
+</script></body></html>
