@@ -105,3 +105,6 @@ body{overflow:auto}
  .chart-panel{height:100vh;height:100svh;min-height:360px}
  .chart-wrap{min-height:0}
 }
+
+.target-control{margin-top:12px}
+.target-hint{font-size:11px;color:var(--muted);margin:5px 0 0}

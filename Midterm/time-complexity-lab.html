@@ -86,6 +86,11 @@ footer p{margin:3px 0 0;color:var(--muted);font-size:12px}
     <div class="section-label">ALGORITHM GROWTH PATTERN</div>
     <label for="pattern">Select an algorithm</label>
     <select id="pattern"></select>
+    <div id="targetControl" class="target-control" hidden>
+     <label for="searchTarget">Search target</label>
+     <input id="searchTarget" type="number" min="-2147483648" max="2147483647" step="1" value="7" required aria-describedby="targetHint">
+     <p id="targetHint" class="target-hint">Enter the number to find. The array contains 0 through n − 1.</p>
+    </div>
     <div class="selected-info">
      <div class="section-label">SELECTED PATTERN</div>
      <div class="selected-notation" id="complexity">O(n)</div>

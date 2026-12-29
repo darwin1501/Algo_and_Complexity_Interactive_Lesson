@@ -4,9 +4,11 @@ window.GROWTH_EXAMPLES = [
     key:'constant', label:'O(1)', name:'Constant', algorithm:'Direct array access',
     max:10000, initial:10, model:n=>1,
     explanation:'Reading a known array position takes the same number of operations regardless of the array length.',
-    structure:'The return statement reads one element using its index. Array allocation in main is setup and is excluded from the graph.',
+    structure:'The return statement reads one element using its index. Filling and displaying the example array are setup and output, excluded from the graph.',
     focus:['return values[index]'],
-    source:`public class Main {
+    source:`import java.util.Arrays;
+
+public class Main {
     static int readAt(int[] values, int index) {
         // One indexed access, independent of array length.
         return values[index];
@@ -15,7 +17,13 @@ window.GROWTH_EXAMPLES = [
     public static void main(String[] args) {
         int n = 10;
         int[] values = new int[n];
-        values[n - 1] = 42; // Prepare the example array.
+        // Setup: fill the array with 0 through n - 1.
+        for (int i = 0; i < n; i++) values[i] = i;
+        values[n - 1] = 42;
+        // Show the filled array. Limit the display to 20 values.
+        System.out.println("Array: " + Arrays.toString(
+            Arrays.copyOf(values, Math.min(n, 20))));
+        if (n > 20) System.out.println("Showing the first 20 values.");
         System.out.println("Value: " + readAt(values, n - 1));
     }
 }`
@@ -26,7 +34,9 @@ window.GROWTH_EXAMPLES = [
     explanation:'Binary search halves the remaining sorted search range after each comparison.',
     structure:'The middle index splits the range. Moving low or high past it removes half of the candidates.',
     focus:['while (low <= high)', 'int mid =', 'low = mid + 1', 'high = mid - 1'],
-    source:`public class Main {
+    source:`import java.util.Arrays;
+
+public class Main {
     static int search(int[] values, int target) {
         int low = 0;
         int high = values.length - 1;
@@ -37,7 +47,7 @@ window.GROWTH_EXAMPLES = [
             if (values[mid] < target) low = mid + 1;
             else high = mid - 1;
         }
-        return -1;
+        return -1; // The target is absent.
     }
 
     public static void main(String[] args) {
@@ -45,7 +55,14 @@ window.GROWTH_EXAMPLES = [
         int[] values = new int[n];
         // Setup: create a sorted array.
         for (int i = 0; i < n; i++) values[i] = i;
-        System.out.println("Index: " + search(values, n));
+        // Display the filled array, showing up to 20 values.
+        System.out.println("Array: " + Arrays.toString(
+            Arrays.copyOf(values, Math.min(n, 20))));
+        if (n > 20) System.out.println("Showing the first 20 values.");
+        // Change this number to search for a different value.
+        int target = 7;
+        System.out.println("Search target: " + target);
+        System.out.println("Index: " + search(values, target));
     }
 }`
   },
@@ -55,7 +72,9 @@ window.GROWTH_EXAMPLES = [
     explanation:'Linear search checks elements in order. In the worst case it checks all n elements.',
     structure:'The for loop visits one array element per iteration until it finds the target or reaches the end.',
     focus:['for (int i = 0; i < values.length', 'if (values[i] == target)'],
-    source:`public class Main {
+    source:`import java.util.Arrays;
+
+public class Main {
     static int search(int[] values, int target) {
         // Visit each element until the target is found.
         for (int i = 0; i < values.length; i++) {
@@ -69,7 +88,14 @@ window.GROWTH_EXAMPLES = [
         int[] values = new int[n];
         // Setup: fill the array with 0 through n - 1.
         for (int i = 0; i < n; i++) values[i] = i;
-        System.out.println("Index: " + search(values, n));
+        // Display the filled array, showing up to 20 values.
+        System.out.println("Array: " + Arrays.toString(
+            Arrays.copyOf(values, Math.min(n, 20))));
+        if (n > 20) System.out.println("Showing the first 20 values.");
+        // Change this number to search for a different value.
+        int target = 7;
+        System.out.println("Search target: " + target);
+        System.out.println("Index: " + search(values, target));
     }
 }`
   },
@@ -79,7 +105,9 @@ window.GROWTH_EXAMPLES = [
     explanation:'Merge sort divides the array into halves and merges the sorted halves. Each level processes n elements across about log n levels.',
     structure:'The two recursive calls split the input. The merge loops copy elements back in sorted order at each level.',
     focus:['mergeSort(values, left, mid)', 'mergeSort(values, mid + 1, right)', 'while (i <= mid', 'while (j <= right)', 'while (i <= mid)'],
-    source:`public class Main {
+    source:`import java.util.Arrays;
+
+public class Main {
     static void mergeSort(int[] values, int[] temp,
                           int left, int right) {
         if (left >= right) return;
@@ -106,10 +134,15 @@ window.GROWTH_EXAMPLES = [
     public static void main(String[] args) {
         int n = 10;
         int[] values = new int[n];
+        // Fill the array in descending order.
         for (int i = 0; i < n; i++) values[i] = n - i;
+        System.out.println("Before sorting: " + Arrays.toString(
+            Arrays.copyOf(values, Math.min(n, 20))));
         mergeSort(values, new int[n], 0, n - 1);
-        System.out.println("Sorted " + n + " values.");
-        System.out.println("First: " + values[0]);
+        // Show the sorted values, up to the first 20.
+        System.out.println("After sorting: " + Arrays.toString(
+            Arrays.copyOf(values, Math.min(n, 20))));
+        if (n > 20) System.out.println("Showing the first 20 values.");
     }
 }`
   },
@@ -217,6 +250,7 @@ public class Main {
         }
         int[] values = new int[n];
         for (int i = 0; i < n; i++) values[i] = i + 1;
+        System.out.println("Starting array: " + Arrays.toString(values));
         permute(values, 0);
         System.out.println("Total permutations: " + count);
     }

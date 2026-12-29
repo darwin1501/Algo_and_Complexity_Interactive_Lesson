@@ -8,7 +8,9 @@
   const colors = ['#f4bb65','#a89bff','#36d6ba','#81b8ff','#ff8585','#f18bd4','#e1a76f','#8cdb98'];
   examples.forEach((example, i) => { example.color = colors[i]; });
   let selected = examples.find(e => e.key === 'linear');
-  let original = '', running = false, selectionVersion = 0;
+  let original = '', running = false, selectionVersion = 0, searchTarget = 7;
+  const isSearch = () => selected.key === 'log' || selected.key === 'linear';
+  const targetDeclaration = /(\bint target\s*=\s*)(-?\d+)(\s*;)/;
   let plot = {left:90,right:500,top:18,bottom:200}, yMax = 8;
   const references = ['constant','log','linear','square'];
   const visible = () => examples.filter(e => references.includes(e.key) || e === selected);
@@ -98,6 +100,17 @@
   }
   function paint() {
     const code = $('code').value;
+    if (isSearch()) {
+      const match = code.match(targetDeclaration);
+      $('searchTarget').disabled = !match;
+      $('targetHint').textContent = match
+        ? 'Enter the number to find. The array contains 0 through n − 1.'
+        : 'Edit the target expression directly in the Java editor.';
+      if (match) {
+        searchTarget = Number(match[2]);
+        $('searchTarget').value = searchTarget;
+      }
+    }
     const unchanged = code === original;
     $('codePaint').innerHTML = code.split('\n').map(line => {
       const focus = selected.focus.some(s => line.includes(s));
@@ -127,7 +140,9 @@
     $('pattern').value = selected.key;
     $('algorithmExplanation').textContent = selected.explanation;
     $('codeExplanation').textContent = selected.structure;
+    $('targetControl').hidden = !isSearch();
     original = sourceWithN(selected.source, inputN());
+    if (isSearch()) original = original.replace(targetDeclaration, (_, a, _value, end) => a + searchTarget + end);
     $('code').value = original; $('code').scrollTop = 0; $('code').scrollLeft = 0;
     paint(); buildChart(); updateGraph(); clearConsole();
   }
@@ -141,10 +156,19 @@
     const example = examples.find(e => e.key === $('pattern').value);
     if (example && example !== selected) loadPattern(example, inputN());
   });
+  $('searchTarget').addEventListener('input', () => {
+    const input = $('searchTarget');
+    if (!input.value || !input.validity.valid || !Number.isInteger(input.valueAsNumber)) return;
+    $('code').value = $('code').value.replace(targetDeclaration, (_, a, _value, end) => a + input.valueAsNumber + end);
+    paint();
+  });
   $('n').addEventListener('input', updateGraph);
   $('range').addEventListener('input', () => { $('n').value = $('range').value; updateGraph(); });
   $('double').addEventListener('click', () => { $('n').value = Math.min(selected.max, inputN()*2); updateGraph(); });
-  $('reset').addEventListener('click', () => loadPattern(examples.find(e => e.key === 'linear'), 10));
+  $('reset').addEventListener('click', () => {
+    searchTarget = 7;
+    loadPattern(examples.find(e => e.key === 'linear'), 10);
+  });
   $('resetCode').addEventListener('click', () => { selectionVersion++; $('code').value = original; paint(); clearConsole(); });
   $('useN').addEventListener('click', () => {
     const source = $('code').value;
@@ -164,6 +188,7 @@
   });
   async function runCode() {
     if (running) return;
+    if (isSearch() && !$('searchTarget').disabled && !$('searchTarget').reportValidity()) return;
     const source = $('code').value;
     if (!source.trim()) { $('runStatus').textContent = 'Enter Java code first'; $('runStatus').dataset.state = 'error'; return; }
     const version = selectionVersion;

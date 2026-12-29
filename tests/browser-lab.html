@@ -24,6 +24,14 @@ frame.addEventListener('load', async () => {
     check(selectorBox.right <= graphBox.left && graphBox.width > selectorBox.width, 'Selector left of larger graph');
     check(d.querySelector('.editor-panel').getBoundingClientRect().top >= graphBox.bottom, 'Editor below graph');
     check(d.querySelector('.console-panel').getBoundingClientRect().top >= d.querySelector('.editor-panel').getBoundingClientRect().bottom, 'Console below editor');
+    const target = $('searchTarget');
+    check(!$('targetControl').hidden && target.value === '7', 'Search target is available');
+    target.value = '3'; target.dispatchEvent(new w.Event('input'));
+    check($('code').value.includes('int target = 3;'), 'Target updates Java independently');
+    $('code').value = $('code').value.replace('int target = 3;', 'int target = 8;');
+    $('code').dispatchEvent(new w.Event('input'));
+    check(target.value === '8', 'Java target updates the input');
+    $('resetCode').click();
     const original = $('code').value, graph = $('chart').innerHTML;
     $('code').value += '\n// edited';
     $('code').dispatchEvent(new w.Event('input'));
