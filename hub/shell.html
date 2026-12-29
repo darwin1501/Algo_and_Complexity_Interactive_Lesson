@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Interactive Learning Hub</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('hub-theme')||'light'}catch{document.documentElement.dataset.theme='light'}</script>
+<link rel="stylesheet" href="/hub/style.css">
+<script defer src="/hub/manifest.js"></script>
+<script defer src="/hub/app.js"></script>
+</head>
+<body>
+<header class="topbar"><div class="top-inner">
+<a class="brand" href="/" aria-label="Learning Hub home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5 9 16 4l11 5-11 5L5 9Z M5 15l11 5 11-5 M5 21l11 5 11-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Learning Hub</span></a>
+<nav aria-label="Main navigation"><a class="nav-active" href="/">Library</a></nav>
+<button id="theme" class="theme" type="button" aria-label="Switch color theme"></button>
+</div></header>
+<main id="main" class="layout"><noscript>Enable JavaScript to browse the lesson library. Individual lesson URLs remain directly accessible.</noscript></main>
+<footer class="site-footer"><div>Interactive Learning Hub <span>·</span> Programming lesson library</div><a href="/">Back to library ↑</a></footer>
+</body></html>
