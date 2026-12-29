@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time Complexity Lab</title>
+<style>
+:root{--bg:#091a27;--panel:#112b3b;--panel2:#0c2231;--line:#29485a;--text:#eef6fa;--muted:#a9bfcc;--teal:#36d6ba;--gold:#f4bb65;--purple:#a89bff;--coral:#ff8585}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--text);font:clamp(13px,1vw,16px)/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+body{overflow:hidden}
+.app{height:100vh;height:100svh;width:100%;display:grid;grid-template-columns:minmax(320px,30vw) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0;max-width:none;margin:0;overflow:hidden}
+.sidebar{display:flex;flex-direction:column;gap:clamp(14px,1.6vh,20px);min-width:0;min-height:0;overflow-y:auto;padding:clamp(16px,2.4vh,28px) clamp(15px,1.8vw,26px)}
+.sidebar>*{flex:0 0 auto;min-width:0}
+header{display:block}
+.eyebrow{font-size:.75rem;letter-spacing:.18em;font-weight:800;color:var(--teal);margin-bottom:7px}
+h1{font-size:clamp(27px,3.1vw,48px);line-height:1.08;letter-spacing:-.035em;margin:0}
+.subtitle{color:var(--muted);font-size:clamp(13px,1.15vw,17px);margin:9px 0 0}
+.header-note{color:var(--muted);font-size:12px;text-align:right;white-space:nowrap}
+.left{display:flex;flex-direction:column;gap:14px;min-height:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,1.7vw,25px);min-width:0}
+h2{font-size:clamp(16px,1.35vw,21px);margin:0 0 14px}
+.section-label{font-size:11px;letter-spacing:.13em;font-weight:800;color:var(--muted);margin-bottom:7px}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.controls>label{min-width:0}
+label{display:block;font-size:12px;color:var(--muted);font-weight:650}
+input,select,button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid #456477;border-radius:9px;padding:10px 11px;width:100%;min-width:0;margin-top:6px}
+input[type=range]{padding:0;accent-color:var(--teal);cursor:pointer}
+button{cursor:pointer;background:#1a4052;font-weight:700;transition:background .2s,border-color .2s,transform .2s}
+button:hover{background:#24556a;border-color:var(--teal)}
+button:active{transform:scale(.98)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.data-panel{display:flex;flex-direction:column;justify-content:space-between;min-height:0}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--panel2);border:1px solid #203e50;border-radius:12px;padding:13px}
+.stat small{display:block;color:var(--muted);font-size:11px}
+.value{font-size:clamp(23px,2.2vw,34px);font-weight:800;letter-spacing:-.03em;overflow-wrap:anywhere}
+.stat.emphasis .value{color:var(--teal)}
+.explain{border-left:3px solid var(--teal);padding:9px 0 9px 13px;color:#d9e8ef;font-size:13px;margin-top:14px}
+.chart-panel{display:flex;flex-direction:column;min-height:0}
+.chart-head{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.chart-head p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.chart-wrap{flex:1;min-height:0;margin-top:7px}
+svg{width:100%;height:100%;display:block;overflow:visible}
+.gridline{stroke:#29485a;stroke-width:1}
+.axis{stroke:#7894a6;stroke-width:1.2}
+.axis-label{fill:#e5f0f5;font-size:15px;font-weight:700}
+.tick-label{fill:#bcd0db;font-size:13px}
+.point-label-bg{fill:#091a27;stroke:#dceaf0;stroke-width:1.2}
+.point-label{fill:#f4f8fa;font-size:13px;font-weight:750}
+.curve{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.83}
+.curve.selected{stroke-width:5;opacity:1;filter:drop-shadow(0 0 5px currentColor)}
+.cursor-line{stroke:#f2f7fa;stroke-width:1.5;stroke-dasharray:5 5;transition:x1 .55s ease,x2 .55s ease}
+.cursor-dot{stroke:#fff;stroke-width:2;transition:cx .55s ease,cy .55s ease}
+.legend{display:flex;gap:clamp(10px,1.5vw,22px);flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
+.legend span{white-space:nowrap}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.chart-foot{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:8px;color:var(--muted);font-size:11px}
+.readout{color:var(--teal);font-weight:750}
+footer{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
+.footer-title{font-weight:800;color:var(--teal);font-size:clamp(14px,1.25vw,18px)}
+footer p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.why{border-left:0;border-top:1px solid var(--line);padding:12px 0 0}
+.chart-panel{height:100vh;height:100svh;width:100%;min-width:0;min-height:0;border-radius:18px 0 0 18px;overflow:hidden}
+@media(max-width:1100px){
+ .header-note{display:none}
+ .controls{grid-template-columns:1fr}
+}
+@media(max-width:850px){
+ body{overflow:auto}.app{height:auto;min-height:100svh;display:flex;flex-direction:column;overflow:visible}
+ .sidebar{overflow:visible;padding:20px}.header-note{display:none}
+ .chart-panel{height:85svh;width:100%;min-height:460px;border-radius:18px;margin:0 20px 20px;width:calc(100% - 40px)}
+ .chart-wrap{min-height:300px}
+}
+@media(max-width:430px){.controls{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+<header>
+ <div><div class="eyebrow">ALGORITHMS &amp; COMPLEXITY · INTERACTIVE LAB</div><h1>Time complexity counts<br>how the work grows.</h1><p class="subtitle">As the input gets bigger, how does the number of operations grow?</p></div>
+ <div class="header-note">16:9 CLASSROOM VIEW<br>INTERACTIVE CONCEPT EXPLORER</div>
+</header>
+ <div class="left">
+  <section class="panel">
+   <div class="section-label">01 · CONFIGURE THE INPUT</div><h2>Change the input size</h2>
+   <div class="controls">
+    <label>Input size (n)<input id="n" type="number" min="1" max="10000" value="10"></label>
+    <label>Algorithm growth pattern<select id="pattern"><option value="linear">O(n) · Linear</option><option value="log">O(log n) · Logarithmic</option><option value="square">O(n²) · Quadratic</option><option value="constant">O(1) · Constant</option></select></label>
+   </div>
+   <input id="range" type="range" min="1" max="10000" value="10" aria-label="Input size slider">
+   <div class="actions"><button id="double">Double input (×2)</button><button id="reset">Reset example</button></div>
+  </section>
+  <section class="panel data-panel">
+   <div><div class="section-label">02 · OBSERVE THE WORK</div><h2>What happens when n doubles?</h2>
+    <div class="stats">
+     <div class="stat"><small>Current input</small><div class="value" id="current">10</div><small id="work">10 operations</small></div>
+     <div class="stat"><small>Doubled input</small><div class="value" id="next">20</div><small id="work2">20 operations</small></div>
+     <div class="stat emphasis"><small>Work multiplier</small><div class="value" id="factor">2×</div><small>new work ÷ original work</small></div>
+     <div class="stat"><small>Selected pattern</small><div class="value" id="complexity">O(n)</div><small id="patternName">Linear growth</small></div>
+    </div>
+   </div>
+   <div class="explain" id="explain">Twice the input means twice the operations.</div>
+  </section>
+ </div>
+<footer>
+ <div><div class="footer-title">Same input, different growth.</div><p>n is the input size — for an array, the number of elements. Time complexity describes how operation counts grow, not elapsed seconds.</p></div>
+ <div class="why"><div class="footer-title">Why not seconds?</div><p>Seconds vary with the computer, memory, language and runtime. Counting operations helps describe the algorithm itself.</p></div>
+</footer>
+</aside>
+ <section class="panel chart-panel">
+  <div class="chart-head"><div><div class="section-label">03 · LIVE GROWTH GRAPH</div><h2>Watch the work grow as n changes</h2><p>Y-axis shows operation count, a proxy for time, on a log scale.</p></div></div>
+  <div class="chart-wrap"><svg id="chart" viewBox="0 0 1080 510" role="img" aria-label="Animated graph comparing constant, logarithmic, linear and quadratic growth"></svg></div>
+  <div class="legend" id="legend"></div>
+  <div class="chart-foot"><span class="readout" id="graphReadout">Current n = 10</span></div>
+ </section>
+</div>
+<script>
+const $=id=>document.getElementById(id),fmt=x=>Number(x).toLocaleString('en-US',{maximumFractionDigits:2});
+const patterns=[
+ {key:'constant',label:'O(1)',name:'Constant growth',color:'#f4bb65',fn:n=>1,explain:'The same fixed amount of work is done, even when the input grows.'},
+ {key:'log',label:'O(log n)',name:'Logarithmic growth',color:'#a89bff',fn:n=>Math.ceil(Math.log2(n))+1,explain:'Each time the input doubles, this model adds just one more step.'},
+ {key:'linear',label:'O(n)',name:'Linear growth',color:'#36d6ba',fn:n=>n,explain:'When the input doubles, the number of operations doubles too.'},
+ {key:'square',label:'O(n²)',name:'Quadratic growth',color:'#ff8585',fn:n=>n*n,explain:'When the input doubles, the work becomes four times as large.'}
+];
+const XMAX=10000, YMAX=8;
+let plot={left:125,right:1045,top:58,bottom:410},pointTagWidth=230;
+const X=v=>plot.left+(v/XMAX)*(plot.right-plot.left);
+const Y=v=>plot.bottom-(Math.log10(Math.max(1,v))/YMAX)*(plot.bottom-plot.top);
+function curvePath(fn){let pts=[];for(let i=0;i<=240;i++){let n=Math.max(1,Math.round(XMAX*i/240));pts.push((i?'L':'M')+X(n).toFixed(2)+' '+Y(fn(n)).toFixed(2));}return pts.join(' ')}
+function buildChart(){
+ const wrap=$('chart').parentElement,width=Math.max(320,wrap.clientWidth),height=Math.max(220,wrap.clientHeight);
+ $('chart').setAttribute('viewBox',`0 0 ${width} ${height}`);
+ plot={left:Math.max(92,Math.min(150,width*.14)),right:width-22,top:24,bottom:height-62};
+ pointTagWidth=Math.min(260,Math.max(190,width*.38));
+ let s='';
+ for(let p=0;p<=8;p++){let yy=Y(Math.pow(10,p));s+=`<line class="gridline" x1="${plot.left}" x2="${plot.right}" y1="${yy}" y2="${yy}"/><text class="tick-label" x="${plot.left-14}" y="${yy+5}" text-anchor="end">${p===0?'1':'1'+('0'.repeat(p))}</text>`;}
+ for(let v of [0,2500,5000,7500,10000]){let xx=X(v);s+=`<line class="gridline" x1="${xx}" x2="${xx}" y1="${plot.top}" y2="${plot.bottom}" opacity=".55"/><text class="tick-label" x="${xx}" y="${plot.bottom+25}" text-anchor="middle">${fmt(v)}</text>`;}
+ s+=`<path class="axis" d="M${plot.left} ${plot.top} V${plot.bottom} H${plot.right}"/>`;
+ for(let p of patterns)s+=`<path id="curve-${p.key}" class="curve ${p.key==='linear'?'selected':''}" fill="none" d="${curvePath(p.fn)}" stroke="${p.color}" style="color:${p.color}"/>`;
+ s+='<line id="cursor" class="cursor-line" x1="'+X(10)+'" x2="'+X(10)+'" y1="'+plot.top+'" y2="'+plot.bottom+'"/>';
+ s+='<circle id="cursorDot" class="cursor-dot" cx="'+X(10)+'" cy="'+Y(10)+'" r="7" fill="#36d6ba"/>';
+ s+=`<g id="pointLabel"><rect class="point-label-bg" width="${pointTagWidth}" height="32" rx="7"/><text class="point-label" x="11" y="21"></text></g>`;
+ const axisY=(plot.top+plot.bottom)/2;
+ s+=`<text class="axis-label" x="22" y="${axisY}" text-anchor="middle" transform="rotate(-90 22 ${axisY})">Operations (log scale)</text>`;
+ s+=`<text class="axis-label" x="${(plot.left+plot.right)/2}" y="${height-8}" text-anchor="middle">Input size, n</text>`;
+ $('chart').innerHTML=s;
+ $('legend').innerHTML=patterns.map(p=>`<span><i class="dot" style="background:${p.color}"></i>${p.label} · ${p.name.replace(' growth','')}</span>`).join('');
+}
+function update(){
+ let n=Math.max(1,Math.min(XMAX,Math.round(Number($('n').value)||1)));
+ $('n').value=n;$('range').value=n;
+ let selected=patterns.find(p=>p.key===$('pattern').value),a=selected.fn(n),b=selected.fn(n*2);
+ $('current').textContent='n = '+fmt(n);$('next').textContent='n = '+fmt(n*2);
+ $('work').textContent=fmt(a)+' operations';$('work2').textContent=fmt(b)+' operations';
+ $('factor').textContent=fmt(b/a)+'×';$('complexity').textContent=selected.label;$('patternName').textContent=selected.name;
+ $('explain').textContent=selected.explain;
+ $('double').disabled=n>=XMAX;$('double').textContent=n>=XMAX?'Maximum reached':'Double input (×2)';
+ for(let p of patterns){let path=$('curve-'+p.key);path.classList.toggle('selected',p.key===selected.key);}
+ const cx=X(n),cy=Y(selected.fn(n));
+ $('cursor').setAttribute('x1',cx);$('cursor').setAttribute('x2',cx);
+ $('cursorDot').setAttribute('cx',cx);$('cursorDot').setAttribute('cy',cy);$('cursorDot').setAttribute('fill',selected.color);
+ const label=$('pointLabel'),labelX=Math.max(plot.left+2,Math.min(cx>plot.right-pointTagWidth-16?cx-pointTagWidth-12:cx+12,plot.right-pointTagWidth)),labelY=Math.max(plot.top+5,Math.min(cy-38,plot.bottom-38));
+ label.setAttribute('transform',`translate(${labelX} ${labelY})`);
+ label.querySelector('text').textContent=`n = ${fmt(n)} · ${fmt(a)} ops`;
+ $('graphReadout').textContent='n = '+fmt(n)+' · '+selected.label+' = '+fmt(a)+' operations';
+}
+$('n').addEventListener('input',update);
+$('range').addEventListener('input',()=>{$('n').value=$('range').value;update()});
+$('pattern').addEventListener('change',update);
+$('double').addEventListener('click',()=>{$('n').value=Math.min(XMAX,Number($('n').value)*2);update()});
+$('reset').addEventListener('click',()=>{$('n').value=10;$('pattern').value='linear';update()});
+buildChart();update();
+new ResizeObserver(()=>{buildChart();update()}).observe($('chart').parentElement);
+</script>
+</body>
+</html>

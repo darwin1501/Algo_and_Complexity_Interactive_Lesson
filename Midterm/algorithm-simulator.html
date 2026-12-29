@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Algorithm Efficiency Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1e2c;color:#e8f2fa;font:16px/1.5 system-ui,sans-serif}main{max-width:1150px;margin:auto;padding:clamp(16px,4vw,48px)}h1{font-size:clamp(28px,5vw,48px);line-height:1.1;margin:10px 0}h2{margin:6px 0;font-size:24px}p{margin:8px 0;color:#afc4d4}.eyebrow{color:#32d5bb;font-size:12px;letter-spacing:2px;font-weight:bold}.panel,article{background:#142d40;border:1px solid #234458;border-radius:16px;padding:20px;margin-top:20px}.controls,.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:end}label{display:block;font-size:14px;color:#bcd0df}input,textarea,button{font:inherit;border-radius:8px;border:1px solid #416176;padding:10px;background:#0d2233;color:#fff}input{width:125px}textarea{width:100%;resize:vertical;min-height:70px}button{cursor:pointer;background:#214359}button.primary{background:#2dd4bf;color:#092c32;font-weight:bold;border:0}button:disabled{opacity:.45;cursor:default}.actions{margin-top:16px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:18px}article{min-width:0}strong.accent{color:#32d5bb}.cells{display:flex;flex-wrap:wrap;gap:5px;margin:16px 0;max-height:260px;overflow:auto;padding:3px}.cell{min-width:38px;min-height:40px;display:grid;place-items:center;background:#23465c;border:1px solid #31566e;border-radius:5px;font-size:14px}.cell.out{opacity:.23}.cell.active{background:#f7c35d;color:#152330;opacity:1}.cell.found{background:#2dd4bf;color:#092c32;opacity:1}.stat{font-size:26px;font-weight:bold;color:#32d5bb}.note{min-height:54px}.legend{font-size:13px;color:#afc4d4}#error{color:#ffb4a9}details{margin-top:20px}pre{white-space:pre-wrap;color:#bce5df;background:#0d2233;padding:14px;border-radius:8px} @media(max-width:700px){.cards{grid-template-columns:1fr;gap:0}main{padding:16px}article,.panel{padding:15px}}
+</style></head><body><main>
+<div class="eyebrow">ALGORITHMS &amp; COMPLEXITY · LAB</div><h1>Working code is not always efficient code</h1><p>Compare two ways to find the same number in a sorted array.</p>
+<section class="panel"><h2>1. Configure data</h2><div class="controls">
+<label>Array size (1–1000)<br><input id="size" type="number" min="1" max="1000" value="16"></label>
+<label>Search target<br><input id="target" type="number" value="16"></label>
+<button id="generate">Generate 1 to N</button><button id="random">Random sorted data</button></div>
+<p>Or enter your own comma-separated integers. Apply sorts them for binary search.</p>
+<textarea id="data" aria-label="Custom array"></textarea><button id="apply">Apply custom data</button><p id="error" role="alert"></p></section>
+<section class="panel"><h2>2. Run the search</h2><div class="actions"><button class="primary" id="next">Next comparison</button><button id="play">Play</button><button id="reset">Reset</button><label>Speed (ms)<br><input id="speed" type="number" min="100" max="3000" step="100" value="500"></label></div><p id="progress" aria-live="polite"></p></section>
+<div class="cards"><article><div class="eyebrow">PROGRAM A · O(n)</div><h2>Linear search</h2><p>Check each element from the beginning.</p><div id="a" class="cells"></div><div class="stat" id="ac"></div><p class="note" id="an"></p></article>
+<article><div class="eyebrow">PROGRAM B · O(log n)</div><h2>Binary search</h2><p>Check the middle and discard half of the remaining range.</p><div id="b" class="cells"></div><div class="stat" id="bc"></div><p class="note" id="bn"></p></article></div>
+<p class="legend">Gold = current comparison · Teal = found · Faded = excluded or already checked. Each step checks one element per unfinished algorithm.</p>
+<section class="panel"><h2>3. What did we learn?</h2><p id="summary"></p><p>Time complexity describes how the number of operations grows as the input grows, not the exact time in seconds. This simulation counts element checks, not CPU instructions. Binary search requires sorted data; sorting costs are not included.</p>
+<details><summary>View Java implementation</summary><pre>static int linear(int[] a, int target) {
+    for (int i = 0; i &lt; a.length; i++)
+        if (a[i] == target) return i;
+    return -1;
+}
+
+static int binary(int[] a, int target) {
+    int low = 0, high = a.length - 1;
+    while (low &lt;= high) {
+        int mid = low + (high - low) / 2;
+        if (a[mid] == target) return mid;
+        if (a[mid] &lt; target) low = mid + 1;
+        else high = mid - 1;
+    }
+    return -1;
+}</pre></details></section></main>
+<script>
+const $=id=>document.getElementById(id);
+let arr=[],target=0,A,B,timer=null,round=0;
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+function reset(){stop();round=0;A={i:0,c:0,done:false,found:false,mark:-1,lo:0,hi:arr.length-1,msg:'Ready to check the first element.'};B={lo:0,hi:arr.length-1,c:0,done:false,found:false,mark:-1,shownLo:0,shownHi:arr.length-1,msg:'Ready to check the middle element.'};render()}
+function install(values){arr=values;$('size').value=arr.length;$('data').value=arr.join(', ');reset()}
+function readTarget(){const s=$('target').value.trim();if(!s||!Number.isSafeInteger(Number(s)))throw Error('Enter an integer search target.');return Number(s)}
+function size(){const n=Number($('size').value);if(!Number.isInteger(n)||n<1||n>1000)throw Error('Size must be between 1 and 1000.');return n}
+function action(fn){try{fn();$('error').textContent=''}catch(e){$('error').textContent=e.message}}
+function generate(random){const n=size();target=readTarget();const a=Array.from({length:n},(_,i)=>random?Math.floor(Math.random()*n*3)+1:i+1).sort((a,b)=>a-b);$('target').value=a[a.length-1];target=a[a.length-1];install(a)}
+function step(){if(A.done&&B.done){stop();return}round++;
+if(!A.done){let i=A.i;A.mark=i;A.c++;if(arr[i]===target){A.done=A.found=true;A.msg=`Found ${target} at index ${i}.`}else{A.i++;A.msg=`${arr[i]} is not ${target}. Move to the next element.`;if(A.i===arr.length){A.done=true;A.msg+=' End of array: not found.'}}}
+if(!B.done){let m=Math.floor((B.lo+B.hi)/2);B.shownLo=B.lo;B.shownHi=B.hi;B.mark=m;B.c++;let v=arr[m];if(v===target){B.done=B.found=true;B.msg=`Found ${target} at index ${m}.`}else{if(v<target){B.lo=m+1;B.msg=`${v} < ${target}: discard the left half.`}else{B.hi=m-1;B.msg=`${v} > ${target}: discard the right half.`}if(B.lo>B.hi){B.done=true;B.msg+=' No elements remain: not found.'}}}
+render();if(A.done&&B.done)stop()}
+function cells(id,s,binary){const frag=document.createDocumentFragment();arr.forEach((v,i)=>{const el=document.createElement('span');el.className='cell';let excluded=binary?(i<s.shownLo||i>s.shownHi):i<s.i;if(excluded)el.classList.add('out');if(i===s.mark){el.className='cell '+(s.found?'found':'active')}el.textContent=v;el.title='Index '+i;frag.appendChild(el)});$(id).replaceChildren(frag);const active=$(id).querySelector('.active,.found');if(active){const parent=$(id);if(active.offsetTop-parent.offsetTop>parent.clientHeight)parent.scrollTop=active.offsetTop-parent.offsetTop-40}}
+function render(){cells('a',A,false);cells('b',B,true);$('ac').textContent=A.c+' checks';$('bc').textContent=B.c+' checks';$('an').textContent=A.msg;$('bn').textContent=B.msg;$('progress').textContent=`Target: ${target} · ${arr.length} elements · Round ${round}`;$('next').disabled=A.done&&B.done;$('play').disabled=A.done&&B.done;$('summary').textContent=A.done&&B.done?`Linear search used ${A.c} checks; binary search used ${B.c}. Try a larger array or a different target.`:`For ${arr.length} elements, linear search needs at most ${arr.length} checks; binary search needs at most ${Math.floor(Math.log2(arr.length))+1}. Run the simulation to see the actual counts.`}
+$('generate').onclick=()=>action(()=>generate(false));$('random').onclick=()=>action(()=>generate(true));$('apply').onclick=()=>action(()=>{let parts=$('data').value.split(',').map(s=>s.trim());if(parts.length>1000||parts.some(s=>!s||!Number.isSafeInteger(Number(s))))throw Error('Enter 1–1000 comma-separated integers.');target=readTarget();install(parts.map(Number).sort((a,b)=>a-b))});
+$('target').onchange=()=>action(()=>{target=readTarget();reset()});$('next').onclick=()=>{stop();step()};$('reset').onclick=reset;
+$('play').onclick=()=>{if(timer){stop();return}let ms=Number($('speed').value);if(!Number.isFinite(ms)||ms<100||ms>3000)ms=500;$('play').textContent='Pause';timer=setInterval(step,ms);step()};
+target=16;install(Array.from({length:16},(_,i)=>i+1));
+</script></body></html>
