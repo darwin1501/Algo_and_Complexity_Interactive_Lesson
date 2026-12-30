@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Space lab browser checks</title>
+<body><pre id="report">Running…</pre><iframe title="Space lesson" src="/Midterm/space-complexity-lab.html" width="1100" height="750"></iframe>
+<script>
+const frame = document.querySelector('iframe');
+frame.addEventListener('load', async () => {
+  const w = frame.contentWindow, d = w.document, $ = id => d.getElementById(id);
+  const results = [];
+  const check = (ok, label) => { if (!ok) throw Error(label); results.push('PASS ' + label); };
+  const change = (id, value, event) => { $(id).value = value; $(id).dispatchEvent(new w.Event(event)); };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  try {
+    check($('pattern').options.length === 5, 'All patterns loaded');
+    const expected = {constant:2, linear:5, quadratic:25, factorial:5, logarithmic:3};
+    for (const key of Object.keys(expected)) {
+      change('pattern', key, 'change');
+      change('size', '5', 'input');
+      check($('liveCount').textContent === '0' && $('back').disabled, key + ' starts ready');
+      $('forward').click();
+      check($('code').querySelectorAll('.current').length === 1, key + ' code synchronized');
+      $('back').click();
+      check($('liveCount').textContent === '0', key + ' steps backward');
+      let guard = 0, peak = 0;
+      while (!$('forward').disabled && guard++ < 150) {
+        $('forward').click();
+        peak = Math.max(peak, Number($('liveCount').textContent));
+      }
+      check(guard < 150 && peak === expected[key] && $('liveCount').textContent === '0', key + ' peak and release');
+      $('reset').click();
+      check($('progress').value === 0 && !$('forward').disabled, key + ' reset');
+    }
+    change('pattern', 'quadratic', 'change');
+    change('range', '50', 'input');
+    $('forward').click();
+    check($('memory').querySelectorAll('.mem-cell').length === 2500 && $('liveCount').textContent === '2,500', 'Largest matrix allocated');
+    change('pattern', 'factorial', 'change');
+    check($('size').value === '20' && $('size').max === '20', 'Factorial size bounded for Java long');
+    change('pattern', 'constant', 'change');
+    change('size', '8', 'input');
+    change('speed', '180', 'change');
+    $('play').click(); await wait(240); $('pause').click();
+    const paused = $('stepNumber').textContent;
+    await wait(250);
+    check($('stepNumber').textContent === paused && paused !== 'Step 1 of 12', 'Play and pause');
+    $('play').click(); $('reset').click(); await wait(220);
+    check($('progress').value === 0, 'Reset stops playback');
+    change('compareRange', '12', 'input');
+    check($('compareN').textContent === '12' && $('compareMemoryB').querySelectorAll('.mem-cell').length === 12, 'Comparison updates');
+    const answers = [1,2,1,0,2,0,1,2];
+    answers.forEach((answer, i) => {
+      const buttons = $('quizContent').querySelectorAll('button');
+      buttons[i === 0 ? 0 : answer].click();
+      check($('feedback').textContent.length > 0 && !$('quizNext').disabled, 'Question ' + (i+1) + ' feedback');
+      $('quizNext').click();
+    });
+    check($('quizScore').textContent === 'Score: 7 / 8', 'Final score');
+    $('quizReset').click();
+    check($('quizScore').textContent === 'Score: 0 / 8' && $('quizNext').disabled, 'Assessment restart');
+    const manifest = await (await fetch('/hub/manifest.js')).text();
+    check(manifest.includes('/Midterm/space-complexity-lab.html'), 'Hub navigation includes lesson');
+    const simulator = document.createElement('iframe');
+    simulator.hidden = true;
+    const loaded = new Promise(resolve => simulator.addEventListener('load', resolve, {once:true}));
+    simulator.src = '/Midterm/algorithm-simulator.html';
+    document.body.append(simulator);
+    await loaded;
+    const sim = simulator.contentDocument;
+    sim.getElementById('target').value = '3';
+    sim.getElementById('target').dispatchEvent(new simulator.contentWindow.Event('change'));
+    sim.getElementById('next').click();
+    check(sim.getElementById('progress').textContent.includes('Target: 3') &&
+      sim.getElementById('ac').textContent === '1 checks', 'Existing Algorithm Simulator responds');
+    simulator.remove();
+    document.getElementById('report').textContent = results.join('\n') + '\nALL PASSED';
+  } catch (e) {
+    document.getElementById('report').textContent = results.join('\n') + '\nFAIL ' + e.message;
+  }
+});
+</script></body></html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore auxiliary space, memory allocation and recursive stacks with interactive Java examples.">
+<title>Space Complexity Lab</title>
+<link rel="icon" type="image/svg+xml" href="/hub/brand.svg">
+<link rel="stylesheet" href="space-complexity-lab.css">
+<script type="module" src="space-complexity-lab.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/"><img class="brand-icon" src="/hub/brand.svg" alt="" width="33" height="33"> Tech Explorer Labs</a>
+    <nav aria-label="Lesson navigation">
+      <a href="#foundations">Foundations</a><a href="#memory-lab">Memory lab</a><a href="#compare">Compare</a><a href="#assessment">Knowledge check</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="intro" aria-labelledby="title">
+    <div><div class="eyebrow">ALGORITHMS &amp; COMPLEXITY · INTERACTIVE LESSON</div>
+      <h1 id="title">Space Complexity Lab</h1>
+      <p>Understand memory efficiency by watching variables, arrays and call stacks grow as input increases.</p>
+      <a class="button primary" href="#memory-lab">Start exploring <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="intro-visual" aria-hidden="true">
+      <span class="mini-input">INPUT</span><div class="mini-row blue"><i>4</i><i>9</i><i>2</i><i>7</i></div>
+      <span class="mini-aux">AUXILIARY</span><div class="mini-row green"><i>sum</i><i>i</i></div>
+      <span class="mini-stack">CALL STACK</span><div class="mini-row amber"><i>frame</i><i>frame</i></div>
+    </div>
+  </section>
+
+  <section id="foundations" class="section">
+    <div class="eyebrow">01 · FOUNDATIONS</div><h2>How much memory does an algorithm need?</h2>
+    <p class="lead">Space complexity describes how memory requirements grow with input size n. Big O describes the growth pattern, not an exact byte count.</p>
+    <div class="foundation-grid">
+      <article class="panel"><h3>Input space</h3><p>Storage holding the data supplied to a method. An array of n integers contains n values.</p><span class="pill input-pill">O(n) input array</span></article>
+      <article class="panel"><h3>Auxiliary space</h3><p>Extra working memory used by the algorithm, including temporary arrays and active recursive calls.</p><span class="pill aux-pill">Extra storage</span></article>
+      <article class="panel"><h3>Why it matters</h3><p>Limited RAM, large datasets and small devices make memory growth important. Extra allocation can also increase copying and memory pressure.</p></article>
+    </div>
+    <div class="panel concept"><h3>Memory in a Java program</h3>
+      <div class="concept-grid">
+        <div><b>Variables</b><p>Fixed-size values and references occupy slots.</p></div>
+        <div><b>Arrays &amp; objects</b><p>Objects and array storage live on the heap. A 2D Java array contains references to row arrays.</p></div>
+        <div><b>Method calls</b><p>Each active call has a stack frame with parameters and local variables. Frames leave the stack when calls return.</p></div>
+      </div>
+      <p class="note">Total space includes input and auxiliary space. This lab reports auxiliary growth unless stated otherwise. Real JVM layouts and optimizations vary.</p>
+    </div>
+    <div class="growth-grid" aria-label="Growth classes">
+      <div><b>O(1)</b><span>Fixed slots</span></div><div><b>O(log n)</b><span>Halving stack</span></div>
+      <div><b>O(n)</b><span>One cell per item</span></div><div><b>O(n²)</b><span>n × n grid</span></div>
+    </div>
+  </section>
+
+  <section id="memory-lab" class="section">
+    <div class="eyebrow">02 · MEMORY LAB</div><h2>Watch memory change</h2>
+    <p class="lead">Select a growth pattern, change n, then step through the Java method. The highlighted line and memory view stay in sync.</p>
+    <div class="panel lab-controls">
+      <label>Space pattern<select id="pattern"></select></label>
+      <label>Input size (n)<input id="size" type="number" min="1" max="50" step="1" value="8"></label>
+      <label class="range-label">Adjust input<input id="range" type="range" min="1" max="50" value="8"></label>
+    </div>
+    <div class="lab-grid">
+      <article class="panel code-panel"><div class="eyebrow">JAVA EXAMPLE</div><h3 id="patternTitle"></h3>
+        <p id="description"></p><pre class="code"><code id="code"></code></pre>
+        <p class="note">Methods belong inside a Java class. The highlighted line is the current step. A border marks storage creation or recursive calls.</p>
+      </article>
+      <article class="panel memory-panel"><div class="eyebrow">INTERACTIVE WALKTHROUGH</div>
+        <div class="memory-heading"><h3>Memory view</h3><span class="pill aux-pill" id="classification"></span></div>
+        <div id="inputView" class="input-view"></div>
+        <div class="memory-label" id="memoryLabel">Auxiliary storage</div>
+        <div id="memory" class="memory-stage" role="img"></div>
+        <div class="memory-stats"><div><small>Live modeled storage</small><b id="liveCount">0</b></div><div><small>Peak modeled storage</small><b id="peakCount">0</b></div></div>
+        <p class="note">Counts illustrate primary storage units. Array counts omit fixed locals, references and headers; stack counts use frames. Values are not bytes.</p>
+        <div class="step-box"><div class="step-meta"><span id="stepNumber"></span><span id="playStatus" role="status"></span></div>
+          <p id="stepText" aria-live="polite"></p><progress id="progress" value="0" max="1" aria-label="Walkthrough progress"></progress></div>
+        <div class="play-controls">
+          <button id="back" type="button">← Back</button><button id="play" class="primary" type="button">▶ Play</button>
+          <button id="pause" type="button">Pause</button><button id="forward" type="button">Step →</button><button id="reset" type="button">Reset</button>
+        </div>
+        <label class="speed-label">Playback speed<select id="speed"><option value="900">Slow</option><option value="500" selected>Normal</option><option value="180">Fast</option></select></label>
+      </article>
+    </div>
+    <div class="panel takeaway"><h3>Why this complexity?</h3><p id="why"></p></div>
+  </section>
+
+  <section id="compare" class="section">
+    <div class="eyebrow">03 · COMPARE</div><h2>Same sum, different memory</h2>
+    <p class="lead">Both methods add the same input values. Compare their extra storage at the same n.</p>
+    <div class="panel compare-control"><label>Comparison input size <b id="compareN">8</b><input id="compareRange" type="range" min="1" max="50" value="8"></label></div>
+    <div class="compare-grid">
+      <article class="panel"><div class="eyebrow">ALGORITHM A</div><h3>Running sum <span class="pill aux-pill">O(1)</span></h3>
+        <p>Reuse sum and index slots for every element.</p><pre class="code"><code id="compareCodeA"></code></pre><div id="compareMemoryA" class="memory-stage"></div><p id="compareStatA" class="note"></p>
+      </article>
+      <article class="panel"><div class="eyebrow">ALGORITHM B</div><h3>Sum with buffer <span class="pill aux-pill">O(n)</span></h3>
+        <p>Keep a copy of each value while adding it.</p><pre class="code"><code id="compareCodeB"></code></pre><div id="compareMemoryB" class="memory-stage"></div><p id="compareStatB" class="note"></p>
+      </article>
+    </div>
+    <div class="panel concept"><h3>Time and space answer different questions</h3>
+      <div class="concept-grid two"><div><b>Time · O(n)</b><p>Both methods visit n input elements. Doubling n roughly doubles the number of visits.</p></div>
+      <div><b>Space · O(1) or O(n)</b><p>The running sum reuses fixed slots. The buffered version also holds n copied values. A loop alone does not require a new allocation per iteration.</p></div></div>
+      <p class="note">A method can take O(n) time and O(1) auxiliary space. Including the input array, its total space is O(n).</p>
+    </div>
+  </section>
+
+  <section id="assessment" class="section">
+    <div class="eyebrow">04 · KNOWLEDGE CHECK</div><h2>Test your understanding</h2>
+    <div class="panel quiz"><div class="step-meta"><span id="quizProgress"></span><span id="quizScore"></span></div>
+      <progress id="quizBar" max="1" value="0" aria-label="Assessment progress"></progress>
+      <div id="quizContent"></div><p id="feedback" role="status" aria-live="polite"></p>
+      <div class="play-controls"><button id="quizNext" type="button" class="primary">Next question →</button><button id="quizReset" type="button">Restart check</button></div>
+    </div>
+  </section>
+</main>
+<footer><a href="/">← Back to Tech Explorer Labs</a><span>Space Complexity Lab</span></footer>
+</body>
+</html>

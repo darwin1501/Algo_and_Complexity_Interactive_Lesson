@@ -99,3 +99,19 @@ Do not commit the local environment file. The browser sends source and optional 
 The Time Complexity Lab includes a separate, step-by-step visualization below the Java console. The pattern selector also selects the visualization. Use **Play**, **Pause**, **Step**, **Reset**, and **Speed** to explore operations. **Visual size** and **Generate New Data** control the walkthrough dataset within limits suited to each algorithm. Fibonacci uses the visual size as its argument and has no array to regenerate.
 
 The walkthrough uses its own deterministic sample data. Search targets start from the lab’s Search target field. The Visual target field can be changed independently for the walkthrough. Its counters describe visual operations and remain independent of Java execution metrics. Run `npm test` for the operation-stream tests and `npm run test:java` for the Java examples.
+
+## Space Complexity Lab
+
+Open **Space Complexity Lab** from the Midterm lesson library. The walkthrough models
+constant, linear, quadratic and logarithmic auxiliary space, plus factorial's linear
+call stack. Change n, step through the highlighted Java methods, or play the trace.
+The comparison and knowledge check follow the walkthrough.
+
+The visual counts primary storage units rather than JVM bytes. Array cells omit
+fixed locals, references and headers. Factorial is limited to n ≤ 20 for the Java
+long example.
+
+Run `npm test` for model and discovery checks and `npm run test:java:space` to
+compile and run the example methods with Java 11 or newer. To run the browser
+checks, start the dev server, copy `tests/browser-space.html` to
+`dist/space-test.html`, and open `/space-test.html`.

@@ -5,7 +5,7 @@ import executeHandler from '../api/execute.js';
 import { existsSync } from 'node:fs';
 if (existsSync('.env.local') && process.loadEnvFile) process.loadEnvFile('.env.local');
 const root = path.resolve('dist');
-const types = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.jpg':'image/jpeg', '.woff2':'font/woff2' };
+const types = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.mjs':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.jpg':'image/jpeg', '.woff2':'font/woff2' };
 http.createServer(async (req,res) => {
   if (new URL(req.url, 'http://localhost').pathname === '/api/execute') return executeHandler(req, res);
   try {
