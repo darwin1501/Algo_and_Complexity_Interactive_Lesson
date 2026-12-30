@@ -1,9 +1,11 @@
 import { patterns, buildSteps } from './space-complexity-model.mjs';
+import { initRamSimulator } from './ram-simulator.js';
+import { MAX_N } from './ram-simulator-model.mjs';
 
 const $ = id => document.getElementById(id);
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-let key = 'constant', n = 8, steps = [], position = 0, timer = null;
-let stageSignature = '', lastLiveCount = 0;
+let key = 'quadratic', n = 10000, steps = [], position = 0, timer = null;
+let stageSignature = '', lastLiveCount = 0, ramMonitor = null;
 
 function highlightedCode(element, pattern, interactive = false) {
   element.replaceChildren();
@@ -41,6 +43,22 @@ function rowOfCells(values, className) {
   return row;
 }
 
+function groups(size, limit) {
+  const count = Math.min(size, limit);
+  return Array.from({length:count}, (_, i) => ({
+    start:Math.floor(i * size / count), end:Math.floor((i + 1) * size / count)
+  }));
+}
+function groupedInput() {
+  const row = document.createElement('div');
+  row.className = 'cell-row';
+  for (const g of groups(n, 20)) {
+    const block = cell((g.end - g.start).toLocaleString(), 'input-cell group-cell');
+    block.title = 'Input indices ' + g.start + '–' + (g.end - 1);
+    row.append(block);
+  }
+  return row;
+}
 function renderInput() {
   const view = $('inputView');
   view.replaceChildren();
@@ -49,7 +67,8 @@ function renderInput() {
   label.textContent = key === 'constant' || key === 'linear' ? 'Input array · ' + n + ' values' : 'Input parameter';
   view.append(label);
   if (key === 'constant' || key === 'linear') {
-    view.append(rowOfCells(Array.from({length:n}, (_, i) => i + 1), 'input-cell'));
+    view.append(n > 50 ? groupedInput() : rowOfCells(Array.from({length:n}, (_, i) => i + 1), 'input-cell'));
+    if (n > 50) label.textContent += ' · grouped counts';
   } else {
     view.append(rowOfCells(['n = ' + n], 'input-cell'));
   }
@@ -85,6 +104,42 @@ function fadeMemory(stage) {
   document.body.append(ghost);
   const animation = ghost.animate([{opacity:1}, {opacity:0}], {duration:180, easing:'ease-out'});
   animation.finished.then(() => ghost.remove(), () => ghost.remove());
+}
+
+function renderGrouped(stage, step) {
+  const signature = key + ':' + n + ':' + (step.count ? 'live' : 'empty');
+  if (stageSignature !== signature) {
+    stage.replaceChildren();
+    if (!step.count) stage.append(emptyMessage());
+    else {
+      const group = document.createElement('div');
+      group.className = key === 'quadratic' ? 'group-matrix' : 'cell-row';
+      const ranges = groups(n, key === 'quadratic' ? 10 : 20);
+      if (key === 'quadratic') group.style.gridTemplateColumns = 'repeat(' + ranges.length + ', minmax(38px, 1fr))';
+      for (const r of key === 'quadratic' ? ranges : [null]) {
+        for (const c of ranges) {
+          const block = cell('', 'group-cell');
+          const count = (c.end-c.start) * (r ? r.end-r.start : 1);
+          block.textContent = count.toLocaleString('en-US', {notation:'compact', maximumFractionDigits:1});
+          block.title = r ? 'Rows ' + r.start + '–' + (r.end-1) + ', columns ' + c.start + '–' + (c.end-1)
+            : 'Indices ' + c.start + '–' + (c.end-1);
+          block.dataset.start = r ? r.start*n : c.start;
+          block.dataset.end = r ? r.end*n : c.end;
+          block.dataset.rowStart = r ? r.start : c.start;
+          block.dataset.rowEnd = r ? r.end : c.end;
+          group.append(block);
+        }
+      }
+      stage.append(group);
+    }
+    stageSignature = signature;
+  }
+  if (step.count) for (const block of stage.querySelectorAll('.group-cell')) {
+    const start = Number(block.dataset.start), end = Number(block.dataset.end);
+    const fraction = Math.max(0, Math.min(1, (step.filled-start)/(end-start)));
+    block.style.setProperty('--filled', (fraction*100) + '%');
+    block.classList.toggle('active', step.cursor >= Number(block.dataset.rowStart) && step.cursor < Number(block.dataset.rowEnd));
+  }
 }
 
 function renderMemory(step) {
@@ -138,6 +193,8 @@ function renderMemory(step) {
       });
     }
     stageSignature = '';
+  } else if (n > 50) {
+    renderGrouped(stage, step);
   } else {
     if (stageSignature !== signature) {
       stage.replaceChildren();
@@ -221,18 +278,22 @@ function restart() {
   highlightedCode($('code'), pattern, true);
   renderInput();
   render();
+  ramMonitor?.refresh();
 }
 function move(delta) {
   position = Math.max(0, Math.min(steps.length - 1, position + delta));
   if (position === steps.length - 1) stop();
   render();
 }
-function setSize(value) {
+function setSize(value, syncRange = true) {
   const parsed = Number(value);
-  if (!Number.isInteger(parsed) || parsed < 1 || parsed > (patterns[key].max || 50)) return false;
+  if (!Number.isInteger(parsed) || parsed < 1 || parsed > (patterns[key].max || MAX_N)) return false;
   n = parsed;
   $('size').value = n;
-  $('range').value = n;
+  const max = patterns[key].max || MAX_N;
+  if (syncRange) $('range').value = Math.round(Math.log(n) / Math.log(max) * 1000);
+  $('range').setAttribute('aria-valuetext', 'n = ' + n.toLocaleString());
+  document.querySelectorAll('[data-size]').forEach(button => { button.disabled = Number(button.dataset.size) > max; });
   restart();
   return true;
 }
@@ -248,13 +309,21 @@ for (const [id, pattern] of Object.entries(patterns)) {
   option.textContent = pattern.label + ' · ' + pattern.name;
   $('pattern').append(option);
 }
-$('pattern').addEventListener('change', () => { key = $('pattern').value;
-  const max = patterns[key].max || 50;
-  $('size').max = max; $('range').max = max;
-  setSize(Math.min(n, max)); });
-$('range').addEventListener('input', () => setSize($('range').value));
+function selectPattern(nextKey, nextN = n) {
+  key = nextKey;
+  $('pattern').value = key;
+  const max = patterns[key].max || MAX_N;
+  $('size').max = max;
+  setSize(Math.min(nextN, max));
+}
+$('pattern').addEventListener('change', () => selectPattern($('pattern').value));
+$('range').addEventListener('input', () => {
+  const max = patterns[key].max || MAX_N;
+  setSize(Math.round(Math.exp(Number($('range').value) / 1000 * Math.log(max))), false);
+});
 $('size').addEventListener('input', () => setSize($('size').value));
 $('size').addEventListener('change', () => { if (!setSize($('size').value)) $('size').value = n; });
+document.querySelectorAll('[data-size]').forEach(button => button.addEventListener('click', () => setSize(button.dataset.size)));
 $('back').addEventListener('click', () => { stop(); move(-1); });
 $('forward').addEventListener('click', () => { stop(); move(1); });
 $('reset').addEventListener('click', restart);
@@ -344,6 +413,22 @@ function renderQuiz() {
 $('quizNext').addEventListener('click', () => { if (answered) { questionIndex++; renderQuiz(); } });
 $('quizReset').addEventListener('click', () => { questionIndex = 0; score = 0; renderQuiz(); });
 
-restart();
+function showRamTrace(fraction, releasing = false) {
+  const wasPlaying = timer !== null;
+  stop();
+  const peak = Math.max(...steps.map(s => s.count));
+  const peakIndex = steps.findIndex(s => s.count === peak);
+  const next = releasing
+    ? peakIndex + Math.round((1 - fraction) * (steps.length - 1 - peakIndex))
+    : Math.ceil(fraction * peakIndex);
+  if (position !== next || wasPlaying) { position = next; render(); }
+}
+ramMonitor = initRamSimulator({
+  getSelection:() => ({key, n}),
+  setSelection:selectPattern,
+  showTrace:showRamTrace
+});
+$('pattern').value = key;
+setSize(n);
 compare();
 renderQuiz();

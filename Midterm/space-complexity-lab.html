@@ -14,7 +14,7 @@
   <div class="header-inner">
     <a class="brand" href="/"><img class="brand-icon" src="/hub/brand.svg" alt="" width="33" height="33"> Tech Explorer Labs</a>
     <nav aria-label="Lesson navigation">
-      <a href="#foundations">Foundations</a><a href="#memory-lab">Memory lab</a><a href="#compare">Compare</a><a href="#assessment">Knowledge check</a>
+      <a href="#foundations">Foundations</a><a href="#ram-monitor">RAM monitor</a><a href="#memory-lab">Walkthrough</a><a href="#compare">Compare</a><a href="#assessment">Knowledge check</a>
     </nav>
   </div>
 </header>
@@ -23,7 +23,7 @@
     <div><div class="eyebrow">ALGORITHMS &amp; COMPLEXITY · INTERACTIVE LESSON</div>
       <h1 id="title">Space Complexity Lab</h1>
       <p>Understand memory efficiency by watching variables, arrays and call stacks grow as input increases.</p>
-      <a class="button primary" href="#memory-lab">Start exploring <span aria-hidden="true">→</span></a>
+      <a class="button primary" href="#ram-monitor">Start exploring <span aria-hidden="true">→</span></a>
     </div>
     <div class="intro-visual" aria-hidden="true">
       <span class="mini-input">INPUT</span><div class="mini-row blue"><i>4</i><i>9</i><i>2</i><i>7</i></div>
@@ -34,7 +34,7 @@
 
   <section id="foundations" class="section">
     <div class="eyebrow">01 · FOUNDATIONS</div><h2>How much memory does an algorithm need?</h2>
-    <p class="lead">Space complexity describes how memory requirements grow with input size n. Big O describes the growth pattern, not an exact byte count.</p>
+    <p class="lead">Space complexity represents how an algorithm’s memory requirements grow as input size increases. Programs use RAM for variables, arrays, objects, temporary data, other structures and active calls. Big O describes growth, not an exact byte count.</p>
     <div class="foundation-grid">
       <article class="panel"><h3>Input space</h3><p>Storage holding the data supplied to a method. An array of n integers contains n values.</p><span class="pill input-pill">O(n) input array</span></article>
       <article class="panel"><h3>Auxiliary space</h3><p>Extra working memory used by the algorithm, including temporary arrays and active recursive calls.</p><span class="pill aux-pill">Extra storage</span></article>
@@ -59,10 +59,62 @@
     <p class="lead">Select a growth pattern, change n, then step through the Java method. The highlighted line and memory view stay in sync.</p>
     <div class="panel lab-controls">
       <label>Space pattern<select id="pattern"></select></label>
-      <label>Input size (n)<input id="size" type="number" min="1" max="50" step="1" value="8"></label>
-      <label class="range-label">Adjust input<input id="range" type="range" min="1" max="50" value="8"></label>
+      <label>Input size (n)<input id="size" type="number" min="1" max="100000" step="1" value="10000"></label>
+      <label class="range-label">Adjust input · logarithmic scale<input id="range" type="range" min="0" max="1000" value="800"></label>
     </div>
-    <div class="lab-grid">
+    <div class="size-presets" aria-label="Input size shortcuts">
+      <span>Try n</span><button type="button" data-size="10">10</button><button type="button" data-size="100">100</button>
+      <button type="button" data-size="1000">1,000</button><button type="button" data-size="10000">10,000</button>
+    </div>
+
+    <section id="ram-monitor" class="panel ram-monitor" aria-labelledby="ramTitle">
+      <div class="monitor-heading"><div><div class="eyebrow">SYSTEM PERFORMANCE · SIMULATION</div>
+        <h3 id="ramTitle">RAM Memory Monitor</h3></div><span id="ramStatus" class="ram-status" role="status">Ready</span></div>
+      <p id="ramSelection" class="ram-selection"></p>
+      <p class="note">A teaching simulation of a configured computer. It does not read your device’s physical RAM.</p>
+      <div class="monitor-grid">
+        <div class="ram-config">
+          <h4>Computer configuration</h4>
+          <label>Total RAM<select id="capacity"><option value="2">2 GB</option><option value="4">4 GB</option><option value="8" selected>8 GB</option><option value="16">16 GB</option></select></label>
+          <label>Operating system <b id="osValue"></b><input id="osRange" type="range" min="0" max="8192" step="128" value="2048"></label>
+          <label>Background apps <b id="bgValue"></b><input id="bgRange" type="range" min="0" max="8192" step="128" value="1024"></label>
+          <div class="ram-actions"><button id="pressurePreset" type="button">Low-memory scenario</button><button id="closeApps" type="button">Close background apps</button></div>
+        </div>
+        <div class="ram-overview">
+          <div class="ram-stats">
+            <div><small>Total RAM</small><b id="totalRam"></b></div><div><small>Used now</small><b id="usedRam"></b></div><div><small>System usage</small><b id="systemRam"></b></div>
+            <div><small>Available before run</small><b id="availableRam"></b></div><div><small>Algorithm request</small><b id="requestedRam"></b></div>
+            <div><small>Allocated to algorithm</small><b id="allocatedRam"></b></div><div><small>Available now</small><b id="remainingRam"></b></div><div><small>Available at peak</small><b id="peakRam"></b></div>
+          </div>
+          <div class="ram-bar" id="ramBar" role="img">
+            <span class="ram-os"></span><span class="ram-bg"></span><span class="ram-alg"></span><span class="ram-free"></span>
+          </div>
+          <div class="ram-legend"><span><i class="ram-os"></i>Operating system</span><span><i class="ram-bg"></i>Background apps</span>
+            <span><i class="ram-alg"></i>Algorithm</span><span><i class="ram-free"></i>Available</span></div>
+          <p id="ramProjection" class="note"></p>
+          <div class="ram-actions"><button id="runRam" class="primary" type="button">▶ Run algorithm</button>
+            <button id="releaseRam" type="button" disabled>Release memory</button><a href="#walkthrough">View Java walkthrough ↓</a></div>
+          <div id="ramMessage" class="ram-message" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="ram-chart"><div class="monitor-heading"><div><div class="eyebrow">PERFORMANCE HISTORY</div><h4>Memory over execution</h4></div></div>
+        <svg id="ramGraph" viewBox="0 0 680 255" role="img" aria-label="Simulated RAM usage over execution"></svg>
+        <div class="ram-legend"><span><i class="ram-os"></i>Operating system</span><span><i class="ram-bg"></i>Background apps</span>
+          <span><i class="ram-alg"></i>Algorithm</span><span><i class="capacity-line"></i>Total capacity</span></div>
+      </div>
+      <details class="ram-assumptions"><summary>How are these estimates calculated?</summary>
+        <p id="ramFormula"></p>
+        <p>These are peak additional-memory estimates. The model assumes 4-byte Java ints, 16-byte array headers, 4-byte row references, 8-byte array alignment, and 64 bytes per recursive frame. Fixed local slots are modeled as 4 bytes each. Actual JVM layouts, stack frames, garbage collection and OS behavior vary.</p>
+        <p>For this simulator, 1 GB = 1,024 MB and 1 MB = 1,024 KB. Existing input and runtime data are assumed to be included in the background budget. The graph illustrates allocation and release, including recursive calls. The ramp is instructional timing. Java arrays are allocated as a whole. Displayed values are rounded. Small requests may be invisible at the full RAM scale.</p>
+      </details>
+      <div class="ram-guidance">
+        <div><b>When RAM is sufficient</b><p>The modeled allocation fits, so the algorithm can continue if other execution conditions are satisfied.</p></div>
+        <div><b>When RAM is insufficient</b><p>The request cannot fit in this model. Real systems may report an allocation failure, throw an exception, terminate a process, or behave differently.</p></div>
+        <div><b>Does O(n) always use more than O(1)?</b><p>O(n) grows with n and O(1) stays bounded. Actual bytes depend on constants and implementation.</p></div>
+        <div><b>Does more RAM improve Big O?</b><p>More RAM increases capacity. It leaves the algorithm’s theoretical growth rate unchanged.</p></div>
+      </div>
+    </section>
+    <div class="lab-grid" id="walkthrough">
       <article class="panel code-panel"><div class="eyebrow">JAVA EXAMPLE</div><h3 id="patternTitle"></h3>
         <p id="description"></p><pre class="code"><code id="code"></code></pre>
         <p class="note">Methods belong inside a Java class. The highlighted line is the current step. A border marks storage creation or recursive calls.</p>
@@ -73,7 +125,7 @@
         <div class="memory-label" id="memoryLabel">Auxiliary storage</div>
         <div id="memory" class="memory-stage" role="img"></div>
         <div class="memory-stats"><div><small>Live modeled storage</small><b id="liveCount">0</b></div><div><small>Peak modeled storage</small><b id="peakCount">0</b></div></div>
-        <p class="note">Counts illustrate primary storage units. Array counts omit fixed locals, references and headers; stack counts use frames. Values are not bytes.</p>
+        <p class="note">Blocks illustrate primary storage units. Large views group cells and sample steps. Array counts omit fixed locals, references and headers; stack counts use frames. Blocks are not bytes.</p>
         <div class="step-box"><div class="step-meta"><span id="stepNumber"></span><span id="playStatus" role="status"></span></div>
           <p id="stepText" aria-live="polite"></p><progress id="progress" value="0" max="1" aria-label="Walkthrough progress"></progress></div>
         <div class="play-controls">

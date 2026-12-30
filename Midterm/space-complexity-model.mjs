@@ -77,9 +77,15 @@ export const patterns = {
   }
 };
 
+// Bound the walkthrough length while retaining the final index and exact peak storage.
+function checkpoints(n) {
+  if (n <= 50) return Array.from({length:n}, (_, i) => i);
+  return Array.from({length:50}, (_, i) => Math.ceil((i + 1) * n / 50) - 1);
+}
+
 export function buildSteps(key, n) {
   if (!Object.hasOwn(patterns, key)) throw new RangeError('Unknown pattern');
-  if (!Number.isInteger(n) || n < 1 || n > (patterns[key].max || 50)) throw new RangeError('n is outside the supported range');
+  if (!Number.isInteger(n) || n < 1 || n > (patterns[key].max || 100000)) throw new RangeError('n is outside the supported range');
   const steps = [];
   const add = (line, text, state = {}) => steps.push({
     line, text, count: 0, cursor: -1, filled: 0, frames: [], ...state
@@ -88,22 +94,22 @@ export function buildSteps(key, n) {
   if (key === 'constant') {
     add(1, 'Initialize sum to 0. One working slot is in use.', {count: 1});
     add(2, 'Initialize i to 0. The two working slots will be reused.', {count: 2});
-    for (let i = 0; i < n; i++) {
-      add(3, 'Add a[' + i + '] = ' + (i + 1) + '. The same sum and index slots are reused.',
-        {count: 2, cursor: i, sum: (i + 1) * (i + 2) / 2});
+    for (const i of checkpoints(n)) {
+      add(3, (n > 50 ? 'Process through index ' + i : 'Add a[' + i + '] = ' + (i + 1)) + '. The same sum and index slots are reused.',
+        {count: 2, cursor: i, sum: ((i + 1) * (i + 2) / 2) | 0});
     }
     add(5, 'Return the sum. The method’s local slots are no longer needed.');
   } else if (key === 'linear') {
     add(1, 'Allocate all ' + n + ' array cells at once. Java initializes them to zero.', {count: n});
-    for (let i = 0; i < n; i++) {
-      add(4, 'Copy a[' + i + '] into copy[' + i + ']. No new array is allocated on this pass.',
+    for (const i of checkpoints(n)) {
+      add(4, (n > 50 ? 'Copy through index ' + i : 'Copy a[' + i + '] into copy[' + i + ']') + '. No new array is allocated on this pass.',
         {count: n, cursor: i, filled: i + 1});
     }
     add(7, 'Return the sum. The temporary array can be reclaimed when no references remain.');
   } else if (key === 'quadratic') {
     add(1, 'Allocate ' + n + ' rows of ' + n + ' cells: ' + (n * n) + ' integer cells in total.', {count: n * n});
-    for (let row = 0; row < n; row++) {
-      add(5, 'Fill row ' + row + '. All rows already exist in memory.',
+    for (const row of checkpoints(n)) {
+      add(5, (n > 50 ? 'Fill through row ' : 'Fill row ') + row + '. All rows already exist in memory.',
         {count: n * n, cursor: row, filled: (row + 1) * n});
     }
     add(9, 'Return the sum. The temporary matrix can be reclaimed when no references remain.');

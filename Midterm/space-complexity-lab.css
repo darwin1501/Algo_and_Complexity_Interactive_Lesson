@@ -140,3 +140,79 @@ footer { max-width:1250px; margin:auto; border-top:1px solid var(--line); paddin
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important }
 }
+
+/* RAM monitor */
+.size-presets,.ram-actions,.ram-legend { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+.size-presets { margin:-2px 0 14px; color:var(--muted); font-size:13px; font-weight:700 }
+.size-presets button,.ram-actions button { font-size:13px; padding:8px 12px }
+.ram-monitor { margin-bottom:14px; background:linear-gradient(145deg,#153447,var(--panel) 42%); scroll-margin-top:10px }
+.monitor-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap }
+.monitor-heading .eyebrow { margin-bottom:3px }
+.ram-status { border:1px solid var(--line); border-radius:999px; padding:5px 12px; color:var(--muted); font-size:13px; font-weight:750 }
+.ram-status[data-state="success"],.ram-status[data-state="released"] { color:var(--teal); border-color:var(--teal) }
+.ram-status[data-state="failed"] { color:var(--bad); border-color:var(--bad) }
+.ram-status[data-state="allocating"],.ram-status[data-state="releasing"] { color:var(--gold); border-color:var(--gold) }
+.monitor-grid { display:grid; grid-template-columns:minmax(195px,.65fr) minmax(0,1.8fr); gap:16px; margin-top:16px; align-items:start }
+.ram-config,.ram-overview,.ram-chart { background:var(--panel2); border:1px solid var(--line); border-radius:13px; padding:clamp(13px,1.6vw,20px); min-width:0 }
+.ram-config { display:grid; gap:12px }
+.ram-config h4,.ram-chart h4 { margin:0; font-size:18px; line-height:1.3 }
+.ram-config label b { color:var(--text); font-size:15px }
+.ram-config input[type=range] { min-height:26px }
+.ram-config .ram-actions { align-items:stretch; flex-direction:column }
+.ram-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px }
+.ram-stats>div { background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:10px; min-width:0 }
+.ram-stats small,.ram-stats b { display:block }
+.ram-stats small { font-size:11px; color:var(--muted); font-weight:650 }
+.ram-stats b { color:var(--text); font-size:clamp(17px,1.8vw,26px); line-height:1.3; overflow-wrap:anywhere }
+.ram-stats #requestedRam,.ram-stats #allocatedRam { color:var(--teal) }
+.ram-bar { display:flex; overflow:hidden; height:26px; margin:18px 0 9px; border:1px solid #456477; border-radius:6px; background:#223849 }
+.ram-bar span { display:block; height:100%; transition:width .12s linear; flex:none }
+.ram-os { background:#72b8f2 }.ram-bg { background:#a89bff }.ram-alg { background:#36d6ba }.ram-free { background:#263d4e }
+.ram-legend { gap:6px 15px; color:var(--muted); font-size:12px }
+.ram-legend span { display:inline-flex; align-items:center; gap:6px }
+.ram-legend i { display:inline-block; width:11px; height:11px; border:1px solid #577386; border-radius:3px; flex:none }
+.ram-legend .capacity-line { height:0; border:0; border-top:2px dashed var(--gold); width:15px; border-radius:0 }
+#ramProjection.warning { color:var(--bad) }
+.ram-overview .ram-actions { margin-top:14px }
+.ram-message { color:var(--muted); font-size:14px; margin-top:10px; min-height:2em }
+.ram-message[data-state="success"],.ram-message[data-state="released"] { color:var(--teal) }
+.ram-message[data-state="failed"] { color:var(--bad); background:#482b31; border:1px solid #9a5154; border-radius:9px; padding:10px }
+.ram-chart { margin-top:14px }
+#ramGraph { display:block; width:100%; height:auto; margin:8px 0; overflow:visible }
+#ramGraph text { fill:var(--muted); font:12px ui-sans-serif,system-ui,sans-serif }
+.graph-grid { stroke:#355165; stroke-width:1; stroke-dasharray:3 4 }
+.graph-cap { stroke:var(--gold); stroke-width:2; stroke-dasharray:6 4 }
+.graph-cursor { stroke:var(--text); stroke-width:1.5; stroke-dasharray:3 3 }
+.ram-assumptions { margin-top:14px; background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:12px }
+.ram-assumptions summary { cursor:pointer; color:var(--teal); font-weight:700; font-size:14px }
+.ram-assumptions p { font-size:13px }
+.ram-guidance { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:14px }
+.ram-guidance>div { background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:12px }
+.ram-guidance b { color:var(--teal); font-size:14px }
+.ram-guidance p { font-size:13px; margin-top:4px }
+.group-cell {
+  min-width:40px; height:32px; font-size:10px; padding:0 5px;
+  background:linear-gradient(to right,#36d6ba var(--filled,0%),#20564f var(--filled,0%));
+  color:#e5fff9; border-color:#3b887d;
+}
+.group-cell.input-cell { color:#09232d; background:var(--blue) }
+.group-cell.active { border-color:var(--gold); box-shadow:inset 0 0 0 1px var(--gold) }
+.group-matrix { display:grid; gap:4px; min-width:440px }
+.group-matrix .group-cell { min-width:0; padding:0 2px; font-size:9px }
+@media(max-width:1050px) { .ram-stats { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media(max-width:850px) {
+  .monitor-grid { grid-template-columns:1fr }
+  .ram-config { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .ram-config h4,.ram-config .ram-actions { grid-column:1/-1 }
+  .ram-config .ram-actions { flex-direction:row }
+}
+@media(max-width:600px) {
+  .ram-stats { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .ram-config,.ram-guidance { grid-template-columns:1fr }
+  .ram-config h4,.ram-config .ram-actions { grid-column:auto }
+  .ram-overview,.ram-config,.ram-chart { padding:12px }
+  #ramGraph text { font-size:11px }
+}
+
+.ram-selection { color:var(--teal); font-weight:750; margin-top:8px }
+.ram-overview .ram-actions a { font-size:13px; font-weight:700 }

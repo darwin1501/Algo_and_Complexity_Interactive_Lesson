@@ -33,7 +33,7 @@ test('array and matrix allocation precede writes; recursion unwinds in reverse o
   assert.deepEqual(trace.filter(s => s.count && s.text.startsWith('Enter')).map(s => s.frames.at(-1)), [9,4,2,1]);
   assert.deepEqual(trace.slice(-4).map(s => s.count), [3,2,1,0]);
   assert.throws(() => buildSteps('missing', 1), RangeError);
-  for (const n of [0, 1.5, 51, NaN]) assert.throws(() => buildSteps('linear', n), RangeError);
+  for (const n of [0, 1.5, 100001, NaN]) assert.throws(() => buildSteps('linear', n), RangeError);
   assert.throws(() => buildSteps('factorial', 21), RangeError);
 });
 

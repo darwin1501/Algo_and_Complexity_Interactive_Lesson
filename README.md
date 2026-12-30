@@ -105,9 +105,14 @@ The walkthrough uses its own deterministic sample data. Search targets start fro
 Open **Space Complexity Lab** from the Midterm lesson library. The walkthrough models
 constant, linear, quadratic and logarithmic auxiliary space, plus factorial's linear
 call stack. Change n, step through the highlighted Java methods, or play the trace.
+The RAM monitor shares the selected algorithm and input size with the walkthrough.
+Configure a simulated 2–16 GB computer, run an allocation, and release its memory
+after inspecting the peak. The low-memory preset demonstrates a failed request.
 The comparison and knowledge check follow the walkthrough.
 
-The visual counts primary storage units rather than JVM bytes. Array cells omit
+The walkthrough groups large inputs up to 100,000 and samples its steps. The RAM
+monitor separately estimates peak bytes using the assumptions shown in the lesson.
+It never reads physical RAM. The visual counts primary storage units rather than JVM bytes. Array cells omit
 fixed locals, references and headers. Factorial is limited to n ≤ 20 for the Java
 long example.
 
