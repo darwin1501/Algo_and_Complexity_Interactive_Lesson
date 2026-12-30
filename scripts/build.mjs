@@ -8,7 +8,7 @@ const dist = path.join(root, 'dist');
 const { subjects, sources } = await discover(root);
 await rm(dist, { recursive: true, force: true });
 await mkdir(path.join(dist, 'hub'), { recursive: true });
-for (const file of ['app.js', 'style.css']) await cp(path.join(root, 'hub', file), path.join(dist, 'hub', file));
+for (const file of ['app.js', 'style.css', 'brand.svg', 'explorer-art.svg']) await cp(path.join(root, 'hub', file), path.join(dist, 'hub', file));
 for (const source of sources) {
   await mkdir(path.dirname(path.join(dist, source)), { recursive: true });
   await cp(path.join(root, source), path.join(dist, source), { recursive: true });

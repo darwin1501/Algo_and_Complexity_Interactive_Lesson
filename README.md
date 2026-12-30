@@ -1,6 +1,6 @@
-# Interactive Learning Hub
+# Tech Explorer Labs
 
-A static lesson library for standalone HTML projects. The build discovers lessons and produces a browsable site in `dist/`. The library is static. The Java execution feature uses a serverless function and a JDoodle account.
+Tech Explorer Labs is a static lesson library for standalone HTML projects. The build discovers lessons and produces a browsable site in `dist/`. The library is static. The Java execution feature uses a serverless function and a JDoodle account.
 
 ## Run locally
 

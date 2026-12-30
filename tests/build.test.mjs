@@ -31,6 +31,9 @@ test('rebuild publishes new lessons and preserves lesson assets and browse pages
   assert.match(await output('hub/manifest.js'), /New%20Lesson.html/);
   assert.equal(await output('Midterm/Examples/New Lesson.html'), '<p>New lesson</p>');
   assert.equal(await output('Midterm/first.html'), '<link rel="stylesheet" href="styles.css">');
-  assert.match(await output('Midterm/index.html'), /Interactive Learning Hub/);
-  assert.match(await output('algorithms-and-complexity/index.html'), /Interactive Learning Hub/);
+  assert.match(await output('Midterm/index.html'), /Tech Explorer Labs/);
+  assert.match(await output('algorithms-and-complexity/index.html'), /Tech Explorer Labs/);
+  assert.match(await output('index.html'), /<title>Tech Explorer Labs<\/title>/);
+  assert.match(await output('hub/brand.svg'), /<svg/);
+  assert.match(await output('hub/explorer-art.svg'), /<svg/);
 });
